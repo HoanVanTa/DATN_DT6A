@@ -1,0 +1,45 @@
+{
+  "started_at": "2026-10-28T14:30:02.249551+07:00",
+  "device_url": "http://192.168.2.134:8080",
+  "before": {
+    "firmware": "ac-chat-link-test-1",
+    "boot_id": "121d651f6bfecb37",
+    "uptime_ms": 157634,
+    "test_count": 0,
+    "capabilities": {
+      "link_test": true
+    },
+    "state": {
+      "power": null,
+      "temperature": null,
+      "profile": "link_test",
+      "paired": false
+    }
+  },
+  "finished_at": "2026-10-28T14:31:22.601223+07:00",
+  "mode": "hardware",
+  "after": {
+    "firmware": "ac-chat-link-test-1",
+    "boot_id": "121d651f6bfecb37",
+    "uptime_ms": 237972,
+    "test_count": 1,
+    "capabilities": {
+      "link_test": true
+    },
+    "state": {
+      "power": null,
+      "temperature": null,
+      "profile": "link_test",
+      "paired": false
+    }
+  },
+  "chat_log": {
+    "time": "2026-10-28T14:30:08+07:00",
+    "text": "test",
+    "ok": true,
+    "action": "Test nhận lệnh và GPIO trên ESP32",
+    "mode": "hardware",
+    "message": "ESP32 xác nhận nhận và thực hiện TEST. Mã: chat-f9acc7f34e984b9ba788ed72f3056876. Lần thực hiện: 1. GPIO 7 đọc lại = 1. GPIO được bật 2 giây. Đây là test kết nối, không phát IR."
+  },
+  "result": "PASS: browser chat -> local server -> Wi-Fi ESP32 -> GPIO write/readback -> chat response"
+}

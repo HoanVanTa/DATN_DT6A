@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DATN · Smart Room</title>
+  <meta name="description" content="Chatbot tiếng Việt điều khiển điều hòa qua ESP32-S3 trong mạng Wi-Fi nội bộ.">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+  <script src="/people/app.js" defer></script>
+  <script src="/people-panel.js" defer></script>
+  <script src="/room-panel.js" defer></script>
+</head>
+<body>
+  <svg class="sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
+    <symbol id="snow" viewBox="0 0 24 24"><path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7M8 4l4 4 4-4M8 20l4-4 4 4M3 11l5-1-1-5M21 13l-5 1 1 5M3 13l5 1-1 5M21 11l-5-1 1-5"/></symbol>
+    <symbol id="wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M9 16a5 5 0 0 1 6 0"/><circle cx="12" cy="20" r="1"/></symbol>
+    <symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10M6 5a9 9 0 1 0 12 0"/></symbol>
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="m5 12 7-7 7 7M12 5v15"/></symbol>
+    <symbol id="settings" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+    <symbol id="learn" viewBox="0 0 24 24"><path d="M3 5h7l2 2 2-2h7v15h-7l-2 2-2-2H3Z"/><path d="M12 7v15M6 10h3M15 10h3M6 14h3M15 14h3"/></symbol>
+    <symbol id="people-icon" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 15a5 5 0 0 1 3 4v2"/></symbol>
+    <symbol id="grid-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+    <symbol id="bolt" viewBox="0 0 24 24"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></symbol>
+    <symbol id="history-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="thermometer" viewBox="0 0 24 24"><path d="M9 14.5V5a3 3 0 0 1 6 0v9.5a5 5 0 1 1-6 0Z"/><path d="M12 10v7"/><circle cx="12" cy="18" r="1"/></symbol>
+    <symbol id="droplet" viewBox="0 0 24 24"><path d="M12 3c3.5 4.8 6.5 8.1 6.5 11.2a6.5 6.5 0 0 1-13 0C5.5 11.1 8.5 7.8 12 3Z"/><path d="M9 14.5a3 3 0 0 0 3 3"/></symbol>
+    <symbol id="overview-icon" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="plus-icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  </defs></svg>
+  <div class="workspace">
+    <aside class="console-navigation">
+      <a class="brand" href="/" aria-label="Smart Room trang chủ"><span class="brand-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v10h14V10M9 15h6m-4 3h2"/></svg></span><span>Smart Room<small>Đồ án tốt nghiệp</small></span></a>
+      <nav class="workspace-tabs" aria-label="Các mục Smart Room">
+        <a href="#overview"><svg aria-hidden="true"><use href="#overview-icon"/></svg>Tổng quan</a>
+        <a id="control-tab" href="#control-view"><svg aria-hidden="true"><use href="#snow"/></svg>Điều hòa</a>
+        <a id="people-tab" href="#people"><svg aria-hidden="true"><use href="#people-icon"/></svg>Đếm người</a>
+        <a href="#automation-title"><svg aria-hidden="true"><use href="#bolt"/></svg>AUTO</a>
+        <a href="#activity-history"><svg aria-hidden="true"><use href="#history-icon"/></svg>Lịch sử</a>
+      </nav>
+    </aside>
+    <header class="console-header">
+      <span id="connection-badge" class="room-status warn" role="status">Đang kết nối</span>
+      <div class="header-actions">
+        <button id="room-guide-open" class="secondary-button" type="button">Hướng dẫn</button>
+        <button id="open-account" class="secondary-button" type="button" hidden>Tài khoản</button>
+        <button id="header-sign-out" class="secondary-button" type="button" hidden>Đăng xuất</button>
+        <button id="open-settings" type="button" class="room-icon-button" aria-label="Thiết lập kết nối" title="Thiết lập kết nối"><svg><use href="#settings"/></svg></button>
+      </div>
+    </header>
+    <main id="overview">
+      <div class="dashboard-intro">
+        <div class="dashboard-intro-copy">
+          <h1>Phòng thông minh</h1>
+          <p>Giám sát và điều khiển qua ESP32-S3.</p>
+        </div>
+        <a id="profile-tab" class="room-button" href="#learn-panel"><svg aria-hidden="true"><use href="#plus-icon"/></svg>Tạo hồ sơ</a>
+      </div>
+      <details class="learning-card" id="learn-panel">
+        <summary id="profiles-heading">
+          <span class="profile-icon" aria-hidden="true"><svg><use href="#learn"/></svg></span>
+          <span class="profile-summary-copy"><strong>Hồ sơ điều hòa</strong><span id="summary-profile">Chưa chọn hồ sơ</span></span>
+          <svg class="profile-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="learning-content">
+          <form id="profile-form" data-profile-form aria-labelledby="profile-form-title" hidden>
+            <div class="profile-form-intro">
+              <h3 id="profile-form-title">Tạo hồ sơ mới</h3>
+              <p>Đặt tên và chọn hãng. Bước tiếp theo sẽ hỏi bạn còn remote hay cần dò mã.</p>
+            </div>
+            <div class="profile-fields">
+              <div class="profile-field">
+                <label for="profile-name">Tên hồ sơ</label>
+                <input name="name" id="profile-name" maxlength="47" placeholder="Điều hòa phòng ngủ" required>
+              </div>
+              <div class="profile-field">
+                <label for="profile-brand">Hãng điều hòa</label>
+                <select name="brand" id="profile-brand" required><option value="">Chọn hãng</option></select>
+              </div>
+            </div>
+            <div class="profile-field" data-custom-brand hidden>
+              <label for="profile-custom-brand">Tên hãng trên máy (nếu biết)</label>
+              <input name="custom_brand" id="profile-custom-brand" maxlength="31" placeholder="Nhập hãng trên tem máy" autocomplete="off">
+            </div>
+            <input name="selector" type="hidden">
+            <div data-model-picker hidden>
+              <p class="profile-selection-summary" data-model-summary role="status"></p>
+              <details class="model-browser">
+                <summary>Tìm model / mã remote (không bắt buộc)</summary>
+                <label for="profile-model-search">Mã ghi trên tem máy hoặc remote</label>
+                <input name="model_search" id="profile-model-search" type="search" placeholder="Nhập mã để lọc trong hãng đã chọn" autocomplete="off">
+                <button class="secondary-button use-brand" type="button" data-use-brand>Không biết / không thấy model · Chọn theo hãng</button>
+                <div class="model-results" data-model-results role="group" aria-label="Model thuộc hãng đã chọn"></div>
+              </details>
+            </div>
+            <p class="profile-route-note" data-profile-route role="status">Bạn có thể bỏ qua model nếu chưa biết.</p>
+            <details class="profile-fallback" id="profile-advanced">
+              <summary>Tùy chọn lưu và học remote</summary>
+              <div class="profile-fields">
+                <div class="profile-field">
+                  <label for="profile-slot">Ô lưu hồ sơ</label>
+                  <select id="profile-slot" name="slot"></select>
+                </div>
+                <div class="profile-field">
+                  <label for="profile-start-temperature">Nhiệt độ bắt đầu học (°C)</label>
+                  <input name="start_temperature" id="profile-start-temperature" type="number" min="17" max="28" step="1" value="26" aria-describedby="profile-start-note" required>
+                </div>
+              </div>
+              <p id="profile-start-note" class="profile-route-note" data-start-temperature-note>Điểm bắt đầu học mặc định là 26°C.</p>
+            </details>
+            <details class="profile-fallback">
+              <summary>Hướng dẫn khi thiếu model / mất remote</summary>
+              <p class="profile-read-label">Phần dưới là hướng dẫn để đọc. Bạn chọn Có / Không ở bước tiếp theo.</p>
+              <p><strong>Còn remote dùng được:</strong> chọn hãng, hoặc Hãng khác nếu chưa có trong danh sách. Làm theo từng bước để học tín hiệu trực tiếp.</p>
+              <p><strong>Mất remote:</strong> chỉ cần biết hãng để thử từng bộ mã có sẵn. Sau mỗi lần phát thử, bạn quan sát máy rồi xác nhận kết quả.</p>
+              <p><strong>Chưa có hãng hoặc thử hết vẫn không được:</strong> cần xem lại tem máy, bổ sung bộ mã phù hợp hoặc học từ remote mượn/thay thế đang điều khiển được máy.</p>
+            </details>
+            <p class="profile-form-error" data-profile-error role="alert" hidden></p>
+            <div class="profile-form-footer">
+              <button class="primary-button" type="submit">Bắt đầu thiết lập</button>
+              <button class="secondary-button" id="import-funiki" type="button" hidden>Dùng mẫu Funiki đã thu</button>
+            </div>
+          </form>
+          <div class="profile-current">
+            <h3>Quản lý hồ sơ</h3>
+            <p id="profile-instruction" role="status">Kết nối ESP32 để quản lý hồ sơ.</p>
+            <div class="profile-manager">
+              <div id="profile-picker" hidden>
+                <label for="profile-select">Hồ sơ đang dùng</label>
+                <div class="learn-controls"><select id="profile-select"></select><button class="secondary-button" id="refresh-profiles" type="button">Làm mới</button></div>
+                <button class="text-button danger-text" id="delete-profile" type="button">Xóa hồ sơ đang chọn</button>
+              </div>
+              <button id="create-profile" class="primary-button" type="button" aria-controls="profile-form" aria-expanded="false" disabled>Tạo hồ sơ</button>
+            </div>
+          </div>
+          <div class="remote-setup" hidden></div>
+          <p id="profile-feedback" class="room-help" role="status" hidden></p>
+          <div id="profile-actions" class="profile-actions"></div>
+          <form id="raw-form" hidden>
+            <label for="raw-carrier">Sóng mang phát cho hồ sơ RAW (Hz)</label>
+            <input id="raw-carrier" type="number" min="20000" max="60000" aria-describedby="raw-carrier-help" required>
+            <p id="raw-carrier-help" class="profile-route-note">Giá trị Hz này là cấu hình sóng mang để phát lại, không phải tần số KY-022 đo được. Đối chiếu remote hoặc tài liệu phù hợp; không mặc định mọi remote đều dùng 38 kHz.</p>
+            <button class="secondary-button" type="submit">Lưu cấu hình phát</button>
+          </form>
+        </div>
+      </details>
+      <section class="status-rail" hidden>
+        <div class="rail-ac"><span class="rail-label">ĐIỀU HÒA</span><span class="rail-temperature"><b id="summary-ac-temp">—</b>°C</span><span class="room-status" id="summary-ac-badge">Đang kiểm tra</span></div>
+        <div class="rail-sensor"><span class="rail-label" id="summary-sensor-name">Cảm biến cửa</span><span id="summary-sensor">Chờ cảm biến</span><span class="room-status" id="summary-sensor-badge">Đang kiểm tra</span><span id="summary-sensor-detail" class="sr-only">Đang kiểm tra kết nối cảm biến</span></div>
+        <a href="#people" class="rail-count"><svg><use href="#people-icon"/></svg><b id="summary-count">—</b><span id="summary-count-label">người trong phòng</span><span aria-hidden="true">↗</span></a>
+      </section>
+      <div id="mode-banner" class="mode-banner"><span class="banner-mark">M</span><div><strong>Chế độ mô phỏng</strong><span>Thử lệnh tự do. Chưa gửi lệnh đến ESP32 hoặc điều hòa thật.</span></div><button id="connect-banner">Kết nối ESP32 <span aria-hidden="true">↗</span></button></div>
+      <div id="climate-notifications" class="climate-notifications" role="status" aria-live="polite"></div>
+      <section class="room-conditions" aria-label="Điều kiện trong phòng">
+        <div class="room-condition-measurements">
+          <dl class="room-condition-readings">
+            <div><dt><svg aria-hidden="true"><use href="#thermometer"/></svg>Nhiệt độ phòng</dt><dd><b id="room-temperature">—</b><span>°C</span></dd></div>
+            <div><dt><svg aria-hidden="true"><use href="#droplet"/></svg>Độ ẩm</dt><dd><b id="room-humidity">—</b><span>%</span></dd></div>
+          </dl>
+          <p id="room-sensor-state">Chờ số đo DHT11</p>
+        </div>
+        <article class="room-condition-advice" aria-labelledby="room-advice-title">
+          <span class="room-advice-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#snow"/></svg></span>
+          <div>
+            <h2 id="room-advice-title">Gợi ý làm mát</h2>
+            <strong id="room-advice-value">Đang chờ dữ liệu</strong>
+            <p id="room-advice-detail" role="status">Dựa trên nhiệt độ phòng và số người đã xác nhận.</p>
+          </div>
+          <button id="use-room-advice" class="room-button" type="button" hidden>Dùng mức gợi ý</button>
+        </article>
+      </section>
+      <section id="setup-flow" class="setup-flow" aria-labelledby="setup-flow-title">
+        <h2 id="setup-flow-title">Thiết lập Smart Room</h2>
+        <div class="setup-flow-next">
+          <p id="setup-next-detail" role="status">Đang chờ kết nối và trạng thái cảm biến.</p>
+          <button id="setup-next" class="room-button" type="button" disabled>Đang kết nối</button>
+        </div>
+      </section>
+      <div class="room-dashboard">
+        <div class="dashboard-column">
+        <section id="people-view" aria-labelledby="people" class="room-card dashboard-people">
+          <div class="room-card-heading"><h2 id="people" class="section-title"><svg aria-hidden="true"><use href="#people-icon"/></svg>Người trong phòng</h2><span class="room-status" id="tof-connection">Chờ kết nối Wi-Fi</span></div>
+          <div class="tof-workspace">
+            <div class="room-counter">
+              <div class="tof-count-value"><strong id="tof-room-count">—</strong><span>người</span></div>
+              <div class="doorway-totals"><div><span><b class="dir-in" aria-hidden="true">↘</b> Lượt vào</span><strong id="doorway-total-in">—</strong></div><div><span><b class="dir-out" aria-hidden="true">↗</b> Lượt ra</span><strong id="doorway-total-out">—</strong></div></div>
+              <span class="room-status" id="tof-room-badge">Chưa xác nhận</span>
+            </div>
+            <article class="room-card doorway-card" aria-labelledby="doorway-title">
+              <div class="room-card-heading"><h3 id="doorway-title">Hai vùng cảm biến</h3><div class="doorway-toggle" id="doorway-toggle" hidden role="group" aria-label="Nguồn dữ liệu sơ đồ"><button id="doorway-live" type="button" aria-pressed="true">Trực tiếp</button><button id="doorway-demo" type="button" aria-pressed="false">Mô phỏng</button></div></div>
+              <div class="doorway-stage" id="doorway-stage" hidden><span class="stage-chip" id="doorway-source">DỮ LIỆU THẬT</span><span class="stage-event" id="doorway-event" hidden></span><svg id="doorway-diagram" viewBox="0 0 760 420" role="img" aria-label="Cảnh cửa ba chiều minh họa vị trí và hướng di chuyển của các cụm"></svg></div>
+              <div class="sr05-zones" id="sr05-zones">
+                <div class="tof-beam" id="sr05-a"><span><b>A</b> Ngoài phòng</span><strong id="sr05-a-distance">—</strong><small id="sr05-a-state">Chờ số đo</small></div>
+                <div class="tof-beam" id="sr05-b"><span><b>B</b> Trong phòng</span><strong id="sr05-b-distance">—</strong><small id="sr05-b-state">Chờ số đo</small></div>
+              </div>
+              <div class="doorway-caption"><p class="room-help" id="doorway-state" role="status">Chờ dữ liệu cảm biến.</p><span class="doorway-direction" id="doorway-direction">A → B: vào · B → A: ra</span></div>
+              <div id="room-demo-actions" class="doorway-demo-actions" hidden role="group" aria-label="Thử lượt qua cửa">
+                <button class="secondary-button" type="button" data-room-demo="in">Một người vào</button>
+                <button class="secondary-button" type="button" data-room-demo="out">Một người ra</button>
+                <button class="secondary-button" type="button" data-room-demo="turn">Quay đầu</button>
+                <button class="secondary-button" type="button" id="room-demo-link">Tạm ngắt dữ liệu</button>
+                <span id="room-demo-countdown" class="room-help" role="timer" hidden></span>
+              </div>
+              <div class="doorway-demo-actions" id="doorway-demo-actions" hidden><button class="secondary-button" type="button" data-door-demo="in">Một người vào</button><button class="secondary-button" type="button" data-door-demo="out">Một người ra</button><button class="secondary-button" type="button" data-door-demo="turn">Quay đầu</button></div>
+              <div class="doorway-key" id="doorway-key" hidden><span><i></i> Đang theo dõi</span><span><i></i> Vị trí dự đoán</span><button class="text-button" id="doorway-open-map" type="button">Xem vùng quét 8×8</button></div>
+            </article>
+          </div>
+          <div class="room-feedback">
+            <p class="room-help" id="tof-room-message" role="status"></p>
+            <p class="room-help" id="tof-room-detail">Lấy nền khi cửa trống để bắt đầu.</p>
+            <p class="room-help" id="radar-room-status" role="status">LD2410C · Chờ tín hiệu</p>
+            <p class="room-help" id="occupancy-room-status" role="status"></p>
+            <p class="room-help" id="radar-target-details" hidden></p>
+          </div>
+          <div class="tof-notice" id="tof-notice"><span class="notice-dot"></span><span id="tof-notice-text" role="status">Đang kiểm tra cảm biến…</span><button id="doorway-open-setup" type="button" class="text-button">Thiết lập cảm biến <span aria-hidden="true">↘</span></button></div>
+          <details id="door-count-settings" class="policy-details"><summary>Thiết lập đếm qua cửa</summary>
+            <form id="tof-initialize-form">
+              <div class="room-count-field">
+                <label id="tof-initial-label" for="tof-initial-count">Số người thực tế</label>
+                <input id="tof-initial-count" type="number" min="0" max="200" value="0" required>
+              </div>
+              <p class="room-help" id="tof-count-confirm-hint" hidden>Để A và B trống rồi xác nhận. Từ đó, A → B cộng 1 và B → A trừ 1.</p>
+              <label class="tof-empty-label"><input id="tof-initial-confirm" type="checkbox"> <span id="tof-initial-confirm-label">Tôi đã kiểm tra số người thực tế</span></label>
+              <button id="tof-initialize" class="room-button" type="submit" disabled>Xác nhận số người</button>
+            </form>
+            <section id="tof-baseline-step" class="doorway-calibration" aria-labelledby="tof-baseline-title">
+              <h4 id="tof-baseline-title">Lấy nền cửa trống</h4>
+              <p class="room-help" id="tof-baseline-placement" hidden>Gắn chắc cảm biến. Nếu lắp trên đỉnh cửa, hướng mặt đo xuống lối đi.</p>
+              <div class="baseline-actions">
+                <label class="tof-empty-label"><input type="checkbox" id="tof-empty"><span id="tof-empty-label">Cả hai vùng A và B đang trống</span></label>
+                <button id="tof-calibrate" class="room-button" type="button" aria-describedby="tof-baseline-hint" disabled>Lấy nền trống</button>
+              </div>
+              <p class="tof-baseline-hint" id="tof-baseline-hint" role="status">Chờ kết nối ESP32.</p>
+              <ol id="sr05-baseline-guide" class="baseline-guide">
+                <li>Để trống lối đi. Khi trống, số đo của A và B cần ổn định và đạt từ 50 cm trở lên.</li>
+                <li>Tích xác nhận rồi bấm <strong>Lấy nền trống</strong>. Khi báo đã có nền, nhập số người thực tế ở ô <strong>Trong phòng</strong>.</li>
+              </ol>
+            </section>
+            <details class="policy-details" id="tof-manual-direction" hidden><summary>Chọn trục và chiều thủ công</summary>
+              <form id="tof-doorway-form"><label for="tof-count-mode">Cách đếm</label><select id="tof-count-mode"><option value="view">Chỉ theo dõi cụm trong vùng nhìn</option><option value="doorway">Đếm lượt qua cửa → số trong phòng</option></select><label for="tof-door-axis">Trục di chuyển qua cửa</label><select id="tof-door-axis"><option value="col">Cột · trái / phải</option><option value="row">Hàng · trên / dưới</option></select><label for="tof-entry-direction">Chiều đi vào phòng</label><select id="tof-entry-direction"><option value="true">A → B</option><option value="false">B → A</option></select><button id="tof-save-doorway" class="secondary-button" type="submit">Lưu cách đếm</button></form>
+              <p class="room-help">Đặt cảm biến cố định và lấy nền khi cửa trống. Chỉ xác nhận số ban đầu khi không ai đang đi qua cửa. Mất dữ liệu hoặc thay cấu hình cần đối chiếu lại.</p>
+            </details>
+            <div class="sensor-tools">
+              <details class="room-card workspace-disclosure" id="doorway-setup"><summary><svg><use href="#settings"/></svg><strong>Thiết lập bộ đếm cửa</strong><span class="disclosure-plus" aria-hidden="true">+</span></summary>
+              <div class="disclosure-body tof-setup">
+              <section>
+                <div class="setup-heading"><h3>Kết nối ESP32</h3><p id="tof-connection-hint">Web đọc số đo A/B qua Wi-Fi.</p></div>
+                <button id="tof-wifi-settings" class="room-button" type="button" data-open-device>Thiết lập kết nối</button>
+                <div id="tof-usb-controls" class="tof-connect-controls" hidden>
+                  <label for="tof-port" class="sr-only">Cổng USB của ESP32-S3</label><select id="tof-port"><option value="">Đang tìm cổng…</option></select>
+                  <button id="tof-refresh" class="room-icon-button" type="button" aria-label="Làm mới cổng USB">↻</button>
+                  <button id="tof-connect" class="room-button" type="button">Kết nối</button>
+                  <button id="tof-disconnect" class="room-button quiet" type="button" hidden>Ngắt USB để nạp</button>
+                </div>
+              </section>
+              <section id="ab-threshold-setting" hidden>
+                <div class="setup-heading"><h3>Cách nhận A/B</h3><p id="ab-threshold-current">Đang đọc cấu hình</p></div>
+                <p id="ab-threshold-help" class="room-help">Đổi chế độ sẽ xóa số đếm hiện tại và tắt AUTO. Xác nhận số người rồi bật lại AUTO trong mục Điều khiển.</p>
+                <button id="setup-mode-toggle" class="secondary-button" type="button" aria-describedby="ab-threshold-help" disabled>Đổi cách nhận A/B</button>
+                <p id="setup-mode-message" class="room-help" role="status" hidden></p>
+              </section>
+              <section id="tof-direction-step" hidden><div class="setup-heading"><h3>Căn chiều đi vào</h3><p>Một người đi từ ngoài vào trong, qua hẳn vùng quét.</p></div>
+                <div class="tof-direction-actions"><button id="tof-learn-direction" class="room-button" type="button" disabled>Bắt đầu đi thử</button><button id="tof-apply-direction" class="room-button" type="button" hidden>Dùng chiều vừa đo</button><button id="tof-reuse-direction" class="secondary-button" type="button" hidden>Vị trí giữ nguyên · Dùng chiều đã lưu</button></div>
+                <p class="room-help" id="tof-direction-status" role="status">Cần lấy nền trống trước.</p><p class="room-help">Khi dời hoặc xoay cảm biến, lấy nền lại rồi đi thử ở vị trí mới. Sau khi chọn chiều, xác nhận số người đang ở trong phòng.</p>
+              </section>
+              </div></details>
+              <details class="room-card workspace-disclosure sensor-detail" id="doorway-detail" hidden><summary><svg><use href="#grid-icon"/></svg><strong>Chi tiết cảm biến</strong><span class="room-status" id="tof-quality-badge">Chờ dữ liệu</span><span class="disclosure-plus" aria-hidden="true">+</span></summary>
+                <div class="disclosure-body sensor-detail-body">
+                  <div class="sensor-map-detail"><div class="room-card-heading"><h3>Bản đồ khoảng cách</h3><label class="map-label-toggle"><input id="tof-map-labels" type="checkbox"> Hiện số đo</label></div><div class="tof-map-wrap"><div class="tof-map" id="tof-map" role="img" aria-label="64 ô khoảng cách từ VL53L8CX"></div><div id="tof-divider" class="tof-divider columns" aria-hidden="true"></div></div><div class="tof-legend"><span>Gần</span><i></i><span>Xa</span><span class="missing-legend">Xám: chưa có dữ liệu</span></div></div>
+                  <div class="sensor-telemetry"><h3>Tín hiệu đo</h3><p id="tof-quality">Kết nối và lấy nền để bắt đầu</p><div class="tof-metrics"><div><strong id="tof-count">—</strong><span>cụm đang thấy</span></div><div><strong id="tof-fps">—</strong><span>khung / giây</span></div><div><strong id="tof-valid">—</strong><span>ô đo hợp lệ</span></div><div><strong id="tof-background">0/64</strong><span>ô nền ổn định</span></div></div><label class="tof-progress-label" for="tof-background-bar">Chất lượng nền</label><progress id="tof-background-bar" max="64" value="0">0/64</progress>
+                  <div class="tof-gate-card"><label class="tof-axis-label" for="tof-axis">Căn trục A/B<select id="tof-axis"><option value="col">Cột · trái / phải</option><option value="row">Hàng · trên / dưới</option></select></label><p class="room-help" id="tof-parts">A là cột 0–3, B là cột 4–7.</p><p class="room-help" id="tof-gate-status">Chờ nền và dữ liệu mới.</p><div class="tof-gate-layout"><div class="tof-beam" id="tof-beam-a"><span>A</span><strong id="tof-beam-a-state">Chưa rõ</strong><small id="tof-beam-a-cells">— ô thay đổi</small></div><div class="tof-beam" id="tof-beam-b"><span>B</span><strong id="tof-beam-b-state">Chưa rõ</strong><small id="tof-beam-b-cells">— ô thay đổi</small></div></div></div></div>
+                  <p class="room-help diagnostics" id="tof-diagnostics">Chưa có thông tin thiết bị.</p>
+                </div>
+              </details>
+            </div>
+          </details>
+        </section>
+        <article class="room-card doorway-activity">
+          <div class="room-card-heading"><h3 id="doorway-history-title">Lịch sử vào / ra</h3><span id="doorway-history-source">Trực tiếp</span></div>
+          <p id="doorway-history-totals" class="room-help" role="status" hidden></p>
+          <div id="doorway-history-scroll" role="region" aria-labelledby="doorway-history-title" tabindex="0">
+            <table class="doorway-history-table" aria-labelledby="doorway-history-title">
+              <thead><tr><th scope="col">Lượt</th><th scope="col">Trong phòng</th><th scope="col">Thời gian</th></tr></thead>
+              <tbody id="doorway-events"></tbody>
+            </table>
+            <p id="doorway-history-loading" class="room-help" role="status" hidden>Đang tải lượt cũ…</p>
+            <button id="doorway-history-retry" type="button" class="secondary-button" hidden>Tải lại lượt cũ</button>
+          </div>
+        </article>
+          <details id="device-connection" class="connection-card workspace-disclosure"><summary><svg><use href="#wifi"/></svg><strong>Kết nối bộ điều khiển</strong><span class="disclosure-plus" aria-hidden="true">+</span></summary><div class="disclosure-body"><div class="section-heading"><h2>Kết nối Wi-Fi</h2><button class="text-button" id="edit-connection">Thiết lập</button></div><div class="connection-row"><span>Bộ điều khiển</span><strong>ESP32-S3</strong></div><div class="connection-row"><span>Địa chỉ thiết bị</span><strong id="device-address">Chưa cấu hình</strong></div><div class="connection-row"><span>Trạng thái</span><strong id="connection-state">Mô phỏng local</strong></div><p id="connection-error" class="connection-error" hidden></p></div></details>
+          <details class="connection-card workspace-disclosure monitor-card">
+            <summary><svg><use href="#wifi"/></svg><strong id="monitor-title">Giám sát kết nối</strong><span class="room-status" id="monitor-link">Đang kiểm tra</span></summary><div class="disclosure-body">
+            <dl class="monitor-metrics">
+              <div><dt>Khung đã nhận</dt><dd id="monitor-frames">—</dd></div>
+              <div><dt id="monitor-errors-label">Lỗi truy vấn Wi-Fi</dt><dd id="monitor-errors">—</dd></div>
+              <div><dt>Phản hồi API cảm biến</dt><dd id="monitor-rtt">—</dd></div>
+              <div><dt>Tuổi số đo mới nhất</dt><dd id="monitor-age">—</dd></div>
+            </dl>
+          </div></details>
+        </div>
+        <div class="dashboard-column">
+        <section class="device-card" id="control-view" aria-labelledby="climate-title">
+          <div id="climate-card">
+            <div class="device-title">
+              <h2 id="climate-title" class="section-title"><svg aria-hidden="true"><use href="#snow"/></svg>Điều hòa</h2>
+              <span class="room-status" id="power-badge"><span id="power-label">Chưa rõ trạng thái</span></span>
+            </div>
+            <div class="control-mode">
+              <div class="control-mode-buttons" role="group" aria-label="Chế độ điều khiển điều hòa">
+                <button id="automation-manual" class="secondary-button" type="button" aria-pressed="false" disabled>Điều khiển tay</button>
+                <button id="automation-toggle" class="secondary-button" type="button" aria-pressed="false" disabled>AUTO</button>
+              </div>
+              <a id="control-mode-setup" class="text-button" href="#people" hidden>Xác nhận số người để bật AUTO</a>
+              <p id="control-mode-message" class="room-help" role="status"></p>
+            </div>
+            <div class="climate-readout">
+              <div><div class="setpoint-label">Mức nhiệt đã gửi</div><div class="temperature-display"><span id="temperature">—</span><span class="degree">°C</span></div></div>
+              <div class="climate-profile"><span>Hồ sơ đang dùng</span><strong id="climate-detail">Chưa chọn hồ sơ</strong></div>
+            </div>
+            <div class="device-power"><button type="button" data-climate="power" data-value="true" disabled><svg aria-hidden="true"><use href="#power"/></svg>Bật máy</button><button type="button" data-climate="power" data-value="false" disabled>Tắt máy</button></div>
+            <form id="quick-setpoint" class="quick-setting">
+              <label for="setpoint-input">Đặt nhiệt độ</label>
+              <div>
+                <input id="setpoint-input" type="number" min="16" max="30" step="1" required disabled>
+                <button class="secondary-button" type="submit" disabled>Áp dụng<span class="sr-only"> nhiệt độ</span></button>
+              </div>
+            </form>
+            <form id="quick-fan" class="quick-setting">
+              <label for="fan-input">Tốc độ quạt</label>
+              <div>
+                <select id="fan-input" disabled>
+                  <option value="0">AUTO</option><option value="1">Thấp</option>
+                  <option value="2">Vừa</option><option value="3">Cao</option>
+                </select>
+                <button class="secondary-button" type="submit" disabled>Áp dụng<span class="sr-only"> tốc độ quạt</span></button>
+              </div>
+            </form>
+            <div class="climate-footer">
+              <p class="state-disclaimer" id="state-note">Đang đọc trạng thái điều hòa.</p>
+              <a class="text-button" href="#activity-history">Lịch sử</a>
+              <a class="text-button" id="climate-profiles" href="#learn-panel">Hồ sơ điều hòa</a>
+            </div>
+          </div>
+        </section>
+        <section class="room-card automation-card" aria-labelledby="automation-title">
+          <header class="automation-header">
+            <div><h2 id="automation-title" class="section-title"><svg aria-hidden="true"><use href="#bolt"/></svg><span id="automation-title-label">Tự động theo số người</span></h2><span class="room-status" id="automation-badge">Đang kiểm tra</span></div>
+          </header>
+          <div class="automation-status">
+            <p id="automation-reason" role="status">Đang tải trạng thái…</p>
+            <p id="automation-sensor-status" role="status"></p>
+          </div>
+          <p id="automation-adaptive-note" class="room-help" hidden></p>
+          <dl class="automation-bands" aria-label="Mức nhiệt cơ sở theo số người">
+            <div><dt id="auto-band-small">1–2 người</dt><dd id="auto-temp-small">27°C</dd></div>
+            <div><dt id="auto-band-medium">3–4 người</dt><dd id="auto-temp-medium">26°C</dd></div>
+            <div><dt id="auto-band-large">Từ 5 người</dt><dd id="auto-temp-large">25°C</dd></div>
+          </dl>
+          <section id="auto-occupancy-rules" hidden>
+            <table class="auto-occupancy-table">
+              <caption id="auto-table-caption">Mức làm mát theo số người</caption>
+              <thead><tr><th scope="col">Số người</th><th scope="col">Theo số người</th><th scope="col">Khi phòng nóng</th></tr></thead>
+              <tbody id="auto-table-rows"></tbody>
+            </table>
+          </section>
+          <details class="policy-details auto-policy">
+            <summary>Chỉnh quy tắc AUTO</summary>
+            <form id="automation-form">
+              <div class="automation-form-grid">
+                <fieldset><legend>Mức nhiệt cơ sở</legend>
+                  <div class="policy-row"><label for="auto-small-max">Nhóm ít, tối đa<input id="auto-small-max" name="small_max" type="number" min="1" max="198" value="2" required><span>người</span></label><label for="auto-small-temp">Mức cơ sở<input id="auto-small-temp" name="small_temp" type="number" min="16" max="30" value="27" required><span>°C</span></label></div>
+                  <div class="policy-row"><label for="auto-medium-max">Nhóm vừa, tối đa<input id="auto-medium-max" name="medium_max" type="number" min="2" max="199" value="4" required><span>người</span></label><label for="auto-medium-temp">Mức cơ sở<input id="auto-medium-temp" name="medium_temp" type="number" min="16" max="30" value="26" required><span>°C</span></label></div>
+                  <label class="policy-single" for="auto-large-temp">Mức cơ sở nhóm đông<input id="auto-large-temp" name="large_temp" type="number" min="16" max="30" value="25" required><span>°C</span></label>
+                </fieldset>
+                <fieldset><legend>Thời gian chờ</legend>
+                  <label class="policy-single" for="auto-stable">Chờ số người và mức đặt ổn định<input id="auto-stable" name="stable_seconds" type="number" min="15" max="300" value="30" required><span>giây</span></label>
+                  <label class="policy-single" for="auto-cooldown"><span id="auto-cooldown-label">Giữa hai lệnh</span><input id="auto-cooldown" name="cooldown_seconds" type="number" min="120" max="1800" value="180" required><span>giây</span></label>
+                  <label class="policy-single" for="auto-empty">Phòng trống liên tục<input id="auto-empty" name="empty_seconds" type="number" min="180" max="3600" value="300" required><span>giây</span></label>
+                  <label class="tof-empty-label"><input id="auto-empty-off" name="empty_off" type="checkbox"> Tự tắt máy khi phòng trống</label>
+                </fieldset>
+              </div>
+              <section id="automation-adjustments" class="automation-adjustments" aria-labelledby="automation-adjustments-title" hidden>
+                <h3 id="automation-adjustments-title">ESP32 tự điều chỉnh</h3>
+                <p id="auto-crowd-preview" class="room-help"></p>
+                <div id="auto-heat-rules">
+                  <p class="room-help">Phòng nóng hơn mức theo số người từ 3°C thì hạ thêm 1°C. Trở về mức theo số người khi chênh lệch dưới 1,5°C.</p>
+                  <p id="auto-adaptive-floor" class="room-help"></p>
+                </div>
+              </section>
+              <p id="auto-trial-timing" class="room-help" hidden>Chế độ thử tay dùng 2 giây để ổn định, cách 5 giây giữa hai lệnh và chỉ đổi nhiệt độ. Thời gian trong bảng áp dụng khi đếm qua cửa.</p>
+              <button id="automation-save" class="secondary-button" type="submit" disabled>Lưu quy tắc</button>
+            </form>
+          </details>
+          <p id="automation-message" class="room-help" role="status"></p>
+          <p id="automation-source" class="room-help"></p>
+        </section>
+        <section class="room-card activity-card" id="activity-history" aria-labelledby="activity-title">
+          <h2 id="activity-title" class="section-title"><svg aria-hidden="true"><use href="#history-icon"/></svg>Lịch sử hoạt động</h2>
+          <p class="room-help" id="activity-status" role="status">Đang đọc lịch sử ESP32…</p>
+          <ol id="activity-list" class="activity-list" aria-label="Lệnh điều hòa gần đây" hidden></ol>
+          <section class="automation-history" id="automation-history" aria-labelledby="automation-history-title" hidden>
+            <div class="automation-history-header"><h3 id="automation-history-title">Mốc tự động</h3><a id="automation-history-csv" href="/api/automation/history.csv" download hidden>Tải CSV</a></div>
+            <p class="room-help" id="automation-history-status" role="status">Đang tải lịch sử…</p>
+            <p class="room-help" id="automation-history-note" hidden>Lịch sử ESP32 ghi lệnh AUTO mà web quan sát được.</p>
+            <ol id="automation-history-list" tabindex="0" aria-label="Các mốc tự động gần đây" hidden></ol>
+          </section>
+        </section>
+        </div>
+      </div>
+      <footer><span>ESP32-S3 <span class="footer-dot">/</span> IR + đếm qua cửa + LD2410C</span><span id="last-update">Đang khởi tạo…</span></footer>
+    </main>
+  </div>
+  <dialog id="room-guide" aria-labelledby="room-guide-title" aria-describedby="room-guide-text">
+    <div class="dialog-heading">
+      <h2 id="room-guide-title">Hướng dẫn sử dụng Smart Room</h2>
+      <form method="dialog">
+        <button class="close-button" type="submit" aria-label="Đóng hướng dẫn">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </form>
+    </div>
+    <p id="room-guide-progress" class="room-help" role="status"></p>
+    <h3 id="room-guide-step"></h3>
+    <p id="room-guide-text"></p>
+    <a id="room-guide-link" class="text-button" href="#device-connection">Xem kết nối bộ điều khiển</a>
+    <div class="room-guide-actions">
+      <button id="room-guide-back" class="secondary-button" type="button">Quay lại</button>
+      <button id="room-guide-next" class="primary-button" type="button">Tiếp theo</button>
+    </div>
+  </dialog>
+  <dialog id="profile-help" aria-labelledby="profile-help-title">
+    <div class="dialog-heading"><h2 id="profile-help-title"></h2><form method="dialog"><button class="close-button" aria-label="Đóng">×</button></form></div>
+    <p id="profile-help-text"></p>
+  </dialog>
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-heading"><h2 id="account-title">Tài khoản</h2><button type="button" class="close-button" id="close-account" aria-label="Đóng">×</button></div>
+    <p id="account-identity"></p>
+    <button id="sign-out" class="secondary-button" type="button">Đăng xuất</button>
+    <div id="account-admin" hidden>
+      <details>
+        <summary>Tạo tài khoản</summary>
+        <form id="create-account" method="post" action="/api/auth/accounts">
+          <label for="account-username">Tên đăng nhập</label>
+          <input id="account-username" name="username" autocomplete="off" minlength="3" maxlength="32" required>
+          <label for="account-password">Mật khẩu mới</label>
+          <input id="account-password" name="password" type="password" autocomplete="new-password" minlength="15" maxlength="128" required>
+          <label for="account-role">Quyền</label>
+          <select id="account-role" name="role">
+            <option value="viewer">Chỉ xem</option>
+            <option value="operator">Điều khiển</option>
+            <option value="admin">Quản trị</option>
+          </select>
+          <button type="submit" class="primary-button">Tạo tài khoản</button>
+        </form>
+      </details>
+      <details>
+        <summary>Cấp quyền điều khiển</summary>
+        <form id="promote-account">
+          <label for="promote-username">Tên tài khoản đã đăng ký</label>
+          <input id="promote-username" name="username" minlength="3" maxlength="32" required>
+          <button type="submit" class="primary-button">Cấp quyền</button>
+        </form>
+      </details>
+      <details id="security-history"><summary>Nhật ký bảo mật</summary><ul id="security-events"></ul></details>
+    </div>
+    <p id="account-status" role="status"></p>
+  </dialog>
+  <dialog id="settings-dialog"><form id="settings-form"><div class="dialog-heading"><div><span class="eyebrow">THIẾT LẬP</span><h2>Kết nối bộ điều khiển</h2></div><button type="button" class="close-button" id="close-settings" aria-label="Đóng">×</button></div><p>Máy tính và ESP32-S3 cần cùng mạng Wi-Fi. Nhập địa chỉ IP của ESP32 và khóa đã đặt trong firmware.</p><label for="connection-mode">Chế độ hoạt động</label><select id="connection-mode"><option value="simulation">Mô phỏng trên máy tính</option><option value="hardware">Kết nối ESP32-S3 thật</option></select><div id="hardware-fields" hidden><label for="device-url">Địa chỉ IP của ESP32-S3</label><input id="device-url" type="url" placeholder="http://192.168.1.50:8080" autocomplete="off"><small>Xem IP ESP32 trong danh sách thiết bị của router. Thêm cổng :8080.</small><label for="api-key">Khóa xác thực ESP32 (chỉ quản trị)</label><input id="api-key" type="password" placeholder="Nhập API key đã cấu hình trên ESP32" autocomplete="off"><small>Để trống nếu đã ghép bo và đang dùng lại khóa hiện tại.</small></div><p id="settings-message" role="status"></p><button class="primary-button" id="save-settings" type="submit">Kiểm tra và lưu kết nối</button></form></dialog>
+  <dialog id="delete-profile-dialog" aria-labelledby="delete-profile-title">
+    <form id="delete-profile-form">
+      <div class="dialog-heading"><h2 id="delete-profile-title">Xóa hồ sơ điều hòa?</h2></div>
+      <p id="delete-profile-description"></p>
+      <p>Bạn sẽ cần học hoặc thiết lập lại để dùng hồ sơ này.</p>
+      <p id="delete-profile-error" role="alert" hidden></p>
+      <div class="delete-profile-actions"><button class="secondary-button" id="cancel-delete-profile" type="button">Hủy</button><button class="primary-button danger-button" id="confirm-delete-profile" type="submit">Xóa hồ sơ</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

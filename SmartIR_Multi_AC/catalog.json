@@ -1,0 +1,846 @@
+{
+  "schema": 1,
+  "library_version": "2.9.0",
+  "entry_count": 62,
+  "default_build_common_encoder_count": 60,
+  "entries": [
+    {
+      "id": "funiki_rg10b",
+      "brand": "Funiki",
+      "model_hint": "RG10B(E)/BGEF: user's observed COOLIX",
+      "protocol": "COOLIX",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "RG10B",
+        "RG10B(E)",
+        "RG10B(E)/BGEF"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Coolix.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "coolix",
+      "brand": "Midea/Beko/OEM",
+      "model_hint": "COOLIX 24-bit; identify from original remote",
+      "protocol": "COOLIX",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Coolix.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "midea",
+      "brand": "Midea",
+      "model_hint": "MIDEA 48-bit; not interchangeable with COOLIX",
+      "protocol": "MIDEA",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Midea.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "daikin",
+      "brand": "Daikin",
+      "model_hint": "ARC433/ARC466 standard DAIKIN",
+      "protocol": "DAIKIN",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Daikin.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "daikin2",
+      "brand": "Daikin",
+      "model_hint": "ARC477A1 / DAIKIN2",
+      "protocol": "DAIKIN2",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "ARC477A1"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Daikin.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "daikin128",
+      "brand": "Daikin",
+      "model_hint": "BRC52B63 / DAIKIN128",
+      "protocol": "DAIKIN128",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "BRC52B63"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Daikin.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "daikin152",
+      "brand": "Daikin",
+      "model_hint": "ARC480A5 / ARC480A36 / DAIKIN152",
+      "protocol": "DAIKIN152",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "ARC480A5",
+        "ARC480A36"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Daikin.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "daikin160",
+      "brand": "Daikin",
+      "model_hint": "ARC423A5 / DAIKIN160",
+      "protocol": "DAIKIN160",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "ARC423A5"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Daikin.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "daikin176",
+      "brand": "Daikin",
+      "model_hint": "BRC4C151 / DAIKIN176",
+      "protocol": "DAIKIN176",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "BRC4C151"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Daikin.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "daikin216",
+      "brand": "Daikin",
+      "model_hint": "ARC433B69 / ARC484A4",
+      "protocol": "DAIKIN216",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "ARC433B69",
+        "ARC484A4"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Daikin.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "daikin312",
+      "brand": "Daikin",
+      "model_hint": "ARC466A67 / DAIKIN312",
+      "protocol": "DAIKIN312",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "ARC466A67"
+      ],
+      "previous_power_required": false,
+      "common_encoder": false,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Daikin.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "panasonic_lke",
+      "brand": "Panasonic",
+      "model_hint": "Panasonic LKE",
+      "protocol": "PANASONIC_AC",
+      "model_symbol": "kPanasonicLke",
+      "model_aliases": [
+        "LKE"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Panasonic.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "panasonic_nke",
+      "brand": "Panasonic",
+      "model_hint": "Panasonic NKE",
+      "protocol": "PANASONIC_AC",
+      "model_symbol": "kPanasonicNke",
+      "model_aliases": [
+        "NKE"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Panasonic.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "panasonic_dke",
+      "brand": "Panasonic",
+      "model_hint": "Panasonic DKE/PKR",
+      "protocol": "PANASONIC_AC",
+      "model_symbol": "kPanasonicDke",
+      "model_aliases": [
+        "DKE",
+        "PKR"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Panasonic.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "panasonic_jke",
+      "brand": "Panasonic",
+      "model_hint": "Panasonic JKE",
+      "protocol": "PANASONIC_AC",
+      "model_symbol": "kPanasonicJke",
+      "model_aliases": [
+        "JKE"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Panasonic.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "panasonic_ckp",
+      "brand": "Panasonic",
+      "model_hint": "Panasonic CKP",
+      "protocol": "PANASONIC_AC",
+      "model_symbol": "kPanasonicCkp",
+      "model_aliases": [
+        "CKP"
+      ],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Panasonic.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "panasonic_rkr",
+      "brand": "Panasonic",
+      "model_hint": "Panasonic RKR",
+      "protocol": "PANASONIC_AC",
+      "model_symbol": "kPanasonicRkr",
+      "model_aliases": [
+        "RKR"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Panasonic.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "panasonic32",
+      "brand": "Panasonic",
+      "model_hint": "PANASONIC_AC32; power is differential",
+      "protocol": "PANASONIC_AC32",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Panasonic.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "toshiba",
+      "brand": "Toshiba",
+      "model_hint": "TOSHIBA_AC generic A; model detection from remote",
+      "protocol": "TOSHIBA_AC",
+      "model_symbol": "kToshibaGenericRemote_A",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Toshiba.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "toshiba_generic_b",
+      "brand": "Toshiba",
+      "model_hint": "WA-TH03A/WA-TH04A generic B variant",
+      "protocol": "TOSHIBA_AC",
+      "model_symbol": "kToshibaGenericRemote_B",
+      "model_aliases": [
+        "WA-TH03A",
+        "WA-TH04A"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Toshiba.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "carrier_toshiba",
+      "brand": "Carrier",
+      "model_hint": "42NQV025/035/050/060M2; TOSHIBA_AC",
+      "protocol": "TOSHIBA_AC",
+      "model_symbol": "kToshibaGenericRemote_A",
+      "model_aliases": [
+        "42NQV025M2",
+        "42NQV035M2",
+        "42NQV050M2",
+        "42NQV060M2"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Toshiba.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "carrier64",
+      "brand": "Carrier/Surrey",
+      "model_hint": "CARRIER_AC64; identify exact model",
+      "protocol": "CARRIER_AC64",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Carrier.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "mitsubishi_electric",
+      "brand": "Mitsubishi Electric",
+      "model_hint": "MITSUBISHI_AC",
+      "protocol": "MITSUBISHI_AC",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Mitsubishi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "mitsubishi112",
+      "brand": "Mitsubishi Electric",
+      "model_hint": "MITSUBISHI112 variant",
+      "protocol": "MITSUBISHI112",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Mitsubishi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "mitsubishi136",
+      "brand": "Mitsubishi Electric",
+      "model_hint": "MITSUBISHI136 variant",
+      "protocol": "MITSUBISHI136",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Mitsubishi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "mitsubishi_heavy88",
+      "brand": "Mitsubishi Heavy",
+      "model_hint": "MITSUBISHI_HEAVY_88",
+      "protocol": "MITSUBISHI_HEAVY_88",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_MitsubishiHeavy.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "mitsubishi_heavy152",
+      "brand": "Mitsubishi Heavy",
+      "model_hint": "MITSUBISHI_HEAVY_152",
+      "protocol": "MITSUBISHI_HEAVY_152",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_MitsubishiHeavy.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "lg_6711",
+      "brand": "LG",
+      "model_hint": "6711A20083V / LG protocol",
+      "protocol": "LG",
+      "model_symbol": "LG6711A20083V",
+      "model_aliases": [
+        "6711A20083V"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_LG.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "lg_akb752",
+      "brand": "LG",
+      "model_hint": "AKB75215403 / LG2",
+      "protocol": "LG2",
+      "model_symbol": "AKB75215403",
+      "model_aliases": [
+        "AKB75215403"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_LG.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "lg_akb749",
+      "brand": "LG",
+      "model_hint": "AKB74955603 / LG2",
+      "protocol": "LG2",
+      "model_symbol": "AKB74955603",
+      "model_aliases": [
+        "AKB74955603"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_LG.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "lg_akb737",
+      "brand": "LG",
+      "model_hint": "AKB73757604 / LG2",
+      "protocol": "LG2",
+      "model_symbol": "AKB73757604",
+      "model_aliases": [
+        "AKB73757604"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_LG.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "samsung",
+      "brand": "Samsung",
+      "model_hint": "SAMSUNG_AC; uses previous power state",
+      "protocol": "SAMSUNG_AC",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Samsung.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "sharp_a907",
+      "brand": "Sharp",
+      "model_hint": "A907",
+      "protocol": "SHARP_AC",
+      "model_symbol": "A907",
+      "model_aliases": [
+        "A907"
+      ],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Sharp.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "sharp_a705",
+      "brand": "Sharp",
+      "model_hint": "A705",
+      "protocol": "SHARP_AC",
+      "model_symbol": "A705",
+      "model_aliases": [
+        "A705"
+      ],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Sharp.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "sharp_a903",
+      "brand": "Sharp",
+      "model_hint": "A903",
+      "protocol": "SHARP_AC",
+      "model_symbol": "A903",
+      "model_aliases": [
+        "A903"
+      ],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Sharp.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "gree_yaw1f",
+      "brand": "Gree",
+      "model_hint": "YAW1F",
+      "protocol": "GREE",
+      "model_symbol": "YAW1F",
+      "model_aliases": [
+        "YAW1F"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Gree.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "gree_ybofb",
+      "brand": "Gree",
+      "model_hint": "YBOFB/YAPOF3",
+      "protocol": "GREE",
+      "model_symbol": "YBOFB",
+      "model_aliases": [
+        "YBOFB",
+        "YAPOF3"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Gree.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "gree_yx1fsf",
+      "brand": "Gree",
+      "model_hint": "YX1FSF",
+      "protocol": "GREE",
+      "model_symbol": "YX1FSF",
+      "model_aliases": [
+        "YX1FSF"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Gree.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "haier",
+      "brand": "Haier",
+      "model_hint": "HAIER_AC",
+      "protocol": "HAIER_AC",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Haier.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "haier_yrw02",
+      "brand": "Haier",
+      "model_hint": "HAIER_AC_YRW02",
+      "protocol": "HAIER_AC_YRW02",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "YRW02"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Haier.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "haier160",
+      "brand": "Haier",
+      "model_hint": "HAIER_AC160",
+      "protocol": "HAIER_AC160",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Haier.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "haier176",
+      "brand": "Haier",
+      "model_hint": "V9014557 setting A / HAIER_AC176",
+      "protocol": "HAIER_AC176",
+      "model_symbol": "V9014557_A",
+      "model_aliases": [
+        "V9014557"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Haier.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "haier176_b",
+      "brand": "Haier",
+      "model_hint": "V9014557 setting B / HAIER_AC176",
+      "protocol": "HAIER_AC176",
+      "model_symbol": "V9014557_B",
+      "model_aliases": [
+        "V9014557"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Haier.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "hitachi",
+      "brand": "Hitachi",
+      "model_hint": "HITACHI_AC",
+      "protocol": "HITACHI_AC",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Hitachi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "hitachi1",
+      "brand": "Hitachi",
+      "model_hint": "R-LT0541-HTA setting A / HITACHI_AC1",
+      "protocol": "HITACHI_AC1",
+      "model_symbol": "R_LT0541_HTA_A",
+      "model_aliases": [
+        "R-LT0541-HTA"
+      ],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Hitachi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "hitachi1_b",
+      "brand": "Hitachi",
+      "model_hint": "R-LT0541-HTA setting B / HITACHI_AC1",
+      "protocol": "HITACHI_AC1",
+      "model_symbol": "R_LT0541_HTA_B",
+      "model_aliases": [
+        "R-LT0541-HTA"
+      ],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Hitachi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "hitachi264",
+      "brand": "Hitachi",
+      "model_hint": "HITACHI_AC264",
+      "protocol": "HITACHI_AC264",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Hitachi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "hitachi296",
+      "brand": "Hitachi",
+      "model_hint": "HITACHI_AC296",
+      "protocol": "HITACHI_AC296",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Hitachi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "hitachi344",
+      "brand": "Hitachi",
+      "model_hint": "HITACHI_AC344",
+      "protocol": "HITACHI_AC344",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Hitachi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "hitachi424",
+      "brand": "Hitachi",
+      "model_hint": "HITACHI_AC424",
+      "protocol": "HITACHI_AC424",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Hitachi.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "fujitsu_arrah2e",
+      "brand": "Fujitsu",
+      "model_hint": "ARRAH2E family; choose exact remote model",
+      "protocol": "FUJITSU_AC",
+      "model_symbol": "ARRAH2E",
+      "model_aliases": [
+        "ARRAH2E"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Fujitsu.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "fujitsu_ardb1",
+      "brand": "Fujitsu",
+      "model_hint": "ARDB1 family",
+      "protocol": "FUJITSU_AC",
+      "model_symbol": "ARDB1",
+      "model_aliases": [
+        "ARDB1"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Fujitsu.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "fujitsu_arreb1e",
+      "brand": "Fujitsu",
+      "model_hint": "ARREB1E family",
+      "protocol": "FUJITSU_AC",
+      "model_symbol": "ARREB1E",
+      "model_aliases": [
+        "ARREB1E"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Fujitsu.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "tcl112",
+      "brand": "TCL",
+      "model_hint": "TAC-09CHSD / TCL112AC",
+      "protocol": "TCL112AC",
+      "model_symbol": "TAC09CHSD",
+      "model_aliases": [
+        "TAC-09CHSD"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Tcl.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "tcl_gz055",
+      "brand": "TCL/Teknopoint",
+      "model_hint": "GZ-055B-E1 / Allegro SSA-09H",
+      "protocol": "TCL112AC",
+      "model_symbol": "GZ055BE1",
+      "model_aliases": [
+        "GZ-055B-E1",
+        "SSA-09H"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Tcl.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "electrolux_tcl",
+      "brand": "Electrolux",
+      "model_hint": "EACM CL/N3; TCL family",
+      "protocol": "TCL112AC",
+      "model_symbol": "TAC09CHSD",
+      "model_aliases": [
+        "EACM CL/N3"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Tcl.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "electrolux_electra",
+      "brand": "Electrolux",
+      "model_hint": "YKR-H/531E; ELECTRA_AC",
+      "protocol": "ELECTRA_AC",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "YKR-H/531E"
+      ],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Electra.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "kelon168",
+      "brand": "Hisense/Kelon",
+      "model_hint": "KELON168 / DG11R2-01",
+      "protocol": "KELON168",
+      "model_symbol": "-1",
+      "model_aliases": [
+        "DG11R2-01"
+      ],
+      "previous_power_required": false,
+      "common_encoder": false,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Kelon.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "kelon",
+      "brand": "Hisense/Kelon",
+      "model_hint": "KELON variant; confirm exact remote",
+      "protocol": "KELON",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Kelon.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "electra",
+      "brand": "Electra/AUX",
+      "model_hint": "ELECTRA_AC; identify actual remote",
+      "protocol": "ELECTRA_AC",
+      "model_symbol": "-1",
+      "model_aliases": [],
+      "previous_power_required": false,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Electra.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "whirlpool",
+      "brand": "Whirlpool",
+      "model_hint": "DG11J13A / DG11J1-04; power toggle",
+      "protocol": "WHIRLPOOL_AC",
+      "model_symbol": "DG11J13A",
+      "model_aliases": [
+        "DG11J13A",
+        "DG11J1-04"
+      ],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Whirlpool.h",
+      "physically_verified_in_multi_ac": false
+    },
+    {
+      "id": "whirlpool191",
+      "brand": "Whirlpool",
+      "model_hint": "DG11J191; power toggle",
+      "protocol": "WHIRLPOOL_AC",
+      "model_symbol": "DG11J191",
+      "model_aliases": [
+        "DG11J191"
+      ],
+      "previous_power_required": true,
+      "common_encoder": true,
+      "source": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src/ir_Whirlpool.h",
+      "physically_verified_in_multi_ac": false
+    }
+  ]
+}

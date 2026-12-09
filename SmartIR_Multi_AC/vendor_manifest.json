@@ -1,0 +1,30 @@
+{
+  "upstream_version": "2.9.0",
+  "installed_source": "D:\\Arduino_BT\\libraries\\IRremoteESP8266\\src",
+  "installed_source_has_prior_esp32_compatibility_patches": true,
+  "upstream": "https://github.com/crankyoldgit/IRremoteESP8266/blob/v2.9.0/src",
+  "original_file_count": 157,
+  "identical_source_files": 153,
+  "modified_files": {
+    "IRac.cpp": {
+      "installed_sha256": "301592ffe3ccfc536fd91f0744158dff623dfc49e759bf5c1574df3081678239",
+      "bundled_sha256": "edbef6490dc8ed4cb6710f41dd9049a9302d75b5fdd4fdf14c516246e595966e"
+    },
+    "IRsend.cpp": {
+      "installed_sha256": "90771fe744ffa588f0158db34a3241a88cdde52d04a097707a871d7a71eb170d",
+      "bundled_sha256": "1641d5ca002fb463b966f5a6b45aa2a9e5222f5656ee1e5090d58ff73432c620"
+    },
+    "IRsend.h": {
+      "installed_sha256": "19e51f691a2f8e0eee08db1cfc1d93477045c91f88c12d23a3fc64ff7ebf9aa6",
+      "bundled_sha256": "e4cf76eea3ef0f0d53edbdb1c7fa8cf3e9c6e07b827355615921df7c0275247f"
+    },
+    "ir_Toshiba.cpp": {
+      "installed_sha256": "52cface50d38f9923a65215a8ebcba64ac19e111907923aaf13ced2d65cba3a2",
+      "bundled_sha256": "20707c4f87a9436fb74f5131ceb70ffecedb84cc7ec3e9100b5164c4e63f4dcc"
+    }
+  },
+  "added_files": [
+    "LICENSE.txt"
+  ],
+  "missing_files": []
+}

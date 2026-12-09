@@ -1,0 +1,9 @@
+{
+  "additionalFiles": "..\\..",
+  "compiler.optimization_flags": "-Os",
+  "customBuildProperties": "build.warn_data_percentage=75",
+  "fqbn": "esp32:esp32:esp32s3:PSRAM=opi,FlashMode=qio,FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,CDCOnBoot=default,USBMode=hwcdc,UploadMode=default",
+  "hardwareFolders": "C:\\Users\\Administrator\\AppData\\Local\\Arduino15\\packages",
+  "otherLibrariesFolders": "D:\\Arduino_BT\\libraries,C:\\Users\\Administrator\\Documents\\Arduino\\libraries",
+  "sketchLocation": "D:\\hoan datn\\AC_Chat_Local\\firmware\\ESP32_Link_Test"
+}

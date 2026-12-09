@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thử đếm người · VL53L8CX</title><link rel="stylesheet" href="./style.css"></head>
+<body>
+<main>
+  <header><div><p class="eyebrow">ESP32-S3 / VL53L8CX / EDGE LOCAL</p><h1>Thử đếm người</h1><p>Mô phỏng lối đi rộng 0,8 m, thử từng người một.</p></div><span class="badge" id="connection">Chưa kết nối</span></header>
+  <section class="setup card"><div id="usb-controls"><label for="port">1. Kết nối USB</label><div class="controls"><select id="port" aria-label="Cổng USB"><option value="">Đang tìm cổng…</option></select><button id="refresh" class="secondary">Làm mới</button><button id="connect">Kết nối</button><button id="disconnect" class="secondary">Ngắt</button></div></div><div class="calibration"><label>Lấy nền trống</label><label class="check"><input type="checkbox" id="empty"> Cảm biến cố định, không có người trong vùng nhìn</label><button id="calibrate" disabled>Lấy nền · khoảng 9 giây</button></div></section>
+  <p id="notice" role="status" aria-live="polite">Đang kết nối máy chủ local…</p>
+  <section class="card gate-card" aria-labelledby="gate-heading">
+    <div class="section-title"><h2 id="gate-heading">3. Căn lối đi mô phỏng bằng hai vùng A/B</h2><label for="gate-axis">Chia bản đồ theo <select id="gate-axis"><option value="col">Cột · trái / phải trên màn hình</option><option value="row">Hàng · trên / dưới trên màn hình</option></select></label></div>
+    <div class="gate-layout"><div class="gate-guide"><p>Giữ cảm biến cố định. Đi ngang trước mặt đo, cách khoảng <strong>40–60 cm</strong>, chậm từ một phía sang phía còn lại.</p><p class="small" id="gate-parts">A: cột 0–3 · B: cột 4–7. Hướng vào/ra sẽ được xác định bằng phép thử.</p><p class="small">Chỉ theo dõi thay đổi trong 1 m trước cảm biến. Hai vùng giúp căn đường đi; chưa cộng/trừ số người.</p></div><div class="beam beam-a"><span class="beam-letter">A</span><strong id="beam-a-state">Chưa rõ</strong><span id="beam-a-cells">— ô thay đổi</span></div><div class="beam beam-b"><span class="beam-letter">B</span><strong id="beam-b-state">Chưa rõ</strong><span id="beam-b-cells">— ô thay đổi</span></div></div>
+    <p class="gate-status" id="gate-status" role="status">Chờ dữ liệu mới và nền đã lấy.</p>
+  </section>
+  <section class="workspace">
+    <article class="card map-card"><div class="section-title"><h2>Bản đồ khoảng cách 8 × 8</h2><span>Đơn vị: mm</span></div><div class="map-wrap"><div id="map" class="map" role="img" aria-label="64 ô khoảng cách của cảm biến"></div><div id="gate-divider" class="gate-divider axis-col" aria-hidden="true"></div></div><div class="legend"><span><i class="near"></i>Gần</span><span><i class="far"></i>Xa</span><span><i class="invalid"></i>Thiếu phép đo</span><span>Viền vàng: ô thay đổi trong vùng thử</span></div><p class="small">Đường giữa chia hai vùng A/B. Hướng trên màn hình theo chỉ số ô cảm biến, chưa quy đổi thành trái/phải thực tế.</p></article>
+    <aside>
+      <article class="card result"><p class="eyebrow">ỨNG VIÊN TRONG VÙNG NHÌN</p><div id="count" class="count">—</div><p id="quality">Chưa có dữ liệu</p><p class="small">Đây là số cụm đang được theo dõi. Tay, ghế hoặc một người bị tách thành nhiều cụm vẫn có thể làm sai số.</p><div class="metrics"><div><strong id="fps">—</strong><span>khung/giây</span></div><div><strong id="valid">—</strong><span>ô đo hợp lệ</span></div><div><strong id="background">—</strong><span>ô nền ổn định</span></div></div></article>
+      <article class="card instructions"><h2>Thử lần lượt</h2><ol><li>Đánh dấu hai mép lối đi giả cách nhau <b>80 cm</b>; đặt cảm biến bên một mép.</li><li>Để trống và lấy nền nếu vừa dịch chuyển cảm biến.</li><li>Đi chậm ngang mặt đo; quan sát A rồi B, hoặc B rồi A.</li></ol><p class="small">Nếu chỉ sáng một vùng, căn lại đường đi và nhìn bản đồ. Nếu cả hai luôn sáng cùng lúc, thử chia theo hàng thay cho cột. Chờ hướng chuyển động rõ trước khi dùng bộ đếm.</p><div class="limit">Số người cả phòng: <strong>chưa triển khai ở bước này</strong>.</div></article>
+    </aside>
+  </section>
+  <footer>So nền → DBSCAN theo vị trí và độ sâu → Kalman + ghép quỹ đạo. Chạy trên máy này, không gửi dữ liệu lên mạng.</footer>
+</main><script src="./app.js"></script></body></html>

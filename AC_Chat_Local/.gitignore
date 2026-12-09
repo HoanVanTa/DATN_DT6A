@@ -1,0 +1,5 @@
+__pycache__/
+data/
+firmware/AC_Chat_S3/config.h
+firmware/AC_Chat_S3/.pio/
+.build/

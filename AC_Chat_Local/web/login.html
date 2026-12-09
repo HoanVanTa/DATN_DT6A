@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Đăng nhập · Smart Room</title>
+  <link rel="stylesheet" href="/login.css">
+  <script src="/login.js" defer></script>
+</head>
+<body>
+  <main class="login-layout">
+    <div class="login-visual" aria-hidden="true">
+      <img src="/room-photo.webp" width="1152" height="768" alt="">
+    </div>
+    <div class="login-card">
+      <p class="brand-name"><svg class="brand-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="m3 11 9-8 9 8M5 10v10h14V10M9 15h6m-4 3h2"/></svg>Smart Room</p>
+      <h1 id="login-title">Đăng nhập</h1>
+      <p id="login-description">Dùng tài khoản Smart Room để vào hệ thống.</p>
+      <form id="login-form" method="post" action="/api/auth/login">
+        <label for="login-username">Tên đăng nhập</label>
+        <input id="login-username" name="username" autocomplete="username" autocapitalize="none"
+               spellcheck="false" maxlength="32" required>
+        <label for="login-password">Mật khẩu</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password"
+               maxlength="128" required>
+        <div id="confirm-password-fields" hidden>
+          <label for="confirm-password">Nhập lại mật khẩu</label>
+          <input id="confirm-password" type="password" autocomplete="new-password" maxlength="128" disabled>
+        </div>
+        <p id="login-message" role="status"></p>
+        <button id="login-submit" type="submit" disabled>Đăng nhập</button>
+      </form>
+      <div id="login-create" hidden>
+        <span id="login-create-prompt">Chưa có tài khoản?</span>
+        <button id="login-create-submit" type="button">Tạo tài khoản</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

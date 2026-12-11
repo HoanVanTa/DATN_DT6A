@@ -1,0 +1,38 @@
+:root { color: #173134; background: #eef2eb; font: 16px/1.5 'Segoe UI', Arial, sans-serif; color-scheme: light; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+.bar { min-height: 65px; padding: 10px max(20px, calc((100vw - 1050px) / 2)); background: #102c2d; color: #fff; display: flex; justify-content: space-between; align-items: center; }
+.brand { color: #dcf9ba; text-decoration: none; font-weight: 700; font-size: 1.25rem; }
+main { max-width: 1090px; margin: 0 auto; padding: clamp(24px, 5vw, 54px) 20px; }
+h1, h2, p { margin: 0; }
+h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); line-height: 1.1; letter-spacing: -.04em; }
+h2 { font-size: 1rem; font-weight: 650; }
+button, select, input { font: inherit; min-height: 44px; border-radius: 8px; }
+button { border: 1px solid #245b4d; padding: 8px 16px; color: #fff; background: #245b4d; font-weight: 650; cursor: pointer; }
+button:hover:not(:disabled) { background: #1a453a; }
+button:disabled, fieldset:disabled { opacity: .65; }
+button.quiet { color: #245b4d; background: #edf4ea; border-color: #afc8b9; }
+button.quiet:hover:not(:disabled) { background: #d9e9dc; }
+:focus-visible { outline: 3px solid #628939; outline-offset: 3px; }
+input, select { width: 100%; border: 1px solid #a5b8ae; padding: 7px 10px; background: white; }
+label { display: grid; gap: 5px; font-weight: 600; }
+.intro { margin-bottom: 22px; display: flex; gap: 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.status { background: #f6ead0; color: #614710; font-size: .875rem; border-radius: 20px; padding: 5px 12px; }
+.status[data-online=true] { background: #daecd9; color: #204c35; }
+.measurements { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.panel { border: 1px solid #d4e0d7; border-radius: 14px; background: #fff; padding: clamp(14px, 2.6vw, 25px); }
+.panel strong { display: block; font-size: clamp(1.1rem, 4vw, 1.9rem); margin-top: 7px; overflow-wrap: anywhere; }
+.controls { margin-top: 22px; }
+.controls h2 { font-size: 1.25rem; }
+.muted { color: #50665e; font-size: .9rem; margin-top: 7px; }
+#notice { margin-top: 18px; color: #8b3c28; }
+#result { margin-top: 16px; }
+fieldset { border: 0; padding: 0; margin: 18px 0 0; display: grid; grid-template-columns: auto 1fr 1fr; gap: 15px; }
+.pair, fieldset form { display: flex; align-items: end; gap: 8px; }
+fieldset label { flex: 1; min-width: 4ch; }
+.login { max-width: 430px; margin: 0 auto; }
+.login h1 { font-size: 1.65rem; }
+.login form { margin-top: 20px; display: grid; gap: 14px; }
+@media (max-width: 830px) { fieldset { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .measurements { grid-template-columns: 1fr 1fr; } }

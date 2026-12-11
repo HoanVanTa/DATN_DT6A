@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#102c2d">
+  <title>Smart Room | Giám sát và điều khiển từ xa</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <a class="brand" href="/">Smart Room</a>
+    <button type="button" id="logout" class="quiet" hidden>Đăng xuất</button>
+  </header>
+  <main>
+    <section class="panel login" id="login" hidden>
+      <h1>Đăng nhập Smart Room</h1>
+      <form id="login-form">
+        <label>Quyền truy cập
+          <select name="role"><option value="viewer">Chỉ xem</option><option value="operator">Điều khiển</option></select>
+        </label>
+        <label>Mật khẩu <input type="password" name="password" autocomplete="current-password" required maxlength="256"></label>
+        <button type="submit">Đăng nhập</button>
+      </form>
+    </section>
+    <section id="dashboard" hidden aria-labelledby="dashboard-title">
+      <div class="intro">
+        <h1 id="dashboard-title">Giám sát phòng</h1>
+        <span id="connection" class="status" role="status">Đang kết nối</span>
+      </div>
+      <div class="measurements">
+        <article class="panel"><h2>Số người</h2><strong id="count">—</strong></article>
+        <article class="panel"><h2>Radar hiện diện</h2><strong id="radar">—</strong></article>
+        <article class="panel"><h2>Nhiệt độ cài đặt</h2><strong id="target">—</strong></article>
+        <article class="panel"><h2>Yêu cầu bật/tắt</h2><strong id="power">—</strong></article>
+      </div>
+      <p id="updated" class="muted"></p>
+      <article class="panel controls">
+        <h2>Điều khiển điều hòa</h2>
+        <p class="muted" id="profile"></p>
+        <p class="muted" id="auto-note" hidden>AUTO đang bật. Gửi lệnh thủ công sẽ dừng AUTO trên ESP32.</p>
+        <fieldset id="control" disabled hidden aria-label="Lệnh điều hòa">
+          <div class="pair">
+            <button type="button" data-action="on">Bật</button>
+            <button type="button" class="quiet" data-action="off">Tắt</button>
+          </div>
+          <form id="temperature">
+            <label>Nhiệt độ (°C)<input name="temp" id="temp-input" type="number" value="26" min="17" max="30" required></label>
+            <button type="submit">Đặt nhiệt độ</button>
+          </form>
+          <form id="fan">
+            <label>Tốc độ quạt<select name="fan"><option value="0">AUTO</option><option value="1">Thấp</option><option value="2">Vừa</option><option value="3">Cao</option></select></label>
+            <button type="submit">Đặt quạt</button>
+          </form>
+        </fieldset>
+        <p id="result" role="status">Chưa có lệnh từ xa.</p>
+      </article>
+    </section>
+    <p id="notice" role="alert">Đang kết nối Smart Room…</p>
+  </main>
+</body>
+</html>

@@ -1,5 +1,6 @@
 #include "smartir_app.h"
 #include "chat_lan.h"
+#include "cloud_link.h"
 #include "people_sensor.h"
 #include "status_display.h"
 SET_LOOP_TASK_STACK_SIZE(16384);
@@ -20,10 +21,12 @@ void setup() {
   chat.begin();
   smartir::peopleSensorBegin();
   smartir::statusDisplayBegin();
+  smartir::cloudBegin();
 }
 void loop() {
   app.tick();
   chat.tick();
+  smartir::cloudTick(app);
   smartir::peopleSensorTick(app.configuring());
   app.occupancyTick();
   smartir::statusDisplayTick(app);

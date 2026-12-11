@@ -54,7 +54,7 @@
           <h1>Phòng thông minh</h1>
           <p>Giám sát và điều khiển qua ESP32-S3.</p>
         </div>
-        <a id="profile-tab" class="room-button" href="#learn-panel"><svg aria-hidden="true"><use href="#plus-icon"/></svg>Tạo hồ sơ</a>
+        <a id="profile-tab" class="room-button" href="#learn-panel"><svg aria-hidden="true"><use href="#plus-icon"/></svg><span id="profile-tab-label">Tạo hồ sơ</span></a>
       </div>
       <details class="learning-card" id="learn-panel">
         <summary id="profiles-heading">
@@ -122,7 +122,7 @@
             </div>
           </form>
           <div class="profile-current">
-            <h3>Quản lý hồ sơ</h3>
+            <h3 id="profile-heading" aria-live="polite">Quản lý hồ sơ</h3>
             <p id="profile-instruction" role="status">Kết nối ESP32 để quản lý hồ sơ.</p>
             <div class="profile-manager">
               <div id="profile-picker" hidden>
@@ -133,9 +133,7 @@
               <button id="create-profile" class="primary-button" type="button" aria-controls="profile-form" aria-expanded="false" disabled>Tạo hồ sơ</button>
             </div>
           </div>
-          <div class="remote-setup" hidden></div>
-          <p id="profile-feedback" class="room-help" role="status" hidden></p>
-          <div id="profile-actions" class="profile-actions"></div>
+          <div id="profile-actions" class="profile-actions" role="group" aria-labelledby="profile-heading"></div>
           <form id="raw-form" hidden>
             <label for="raw-carrier">Sóng mang phát cho hồ sơ RAW (Hz)</label>
             <input id="raw-carrier" type="number" min="20000" max="60000" aria-describedby="raw-carrier-help" required>
@@ -427,10 +425,6 @@
       <button id="room-guide-back" class="secondary-button" type="button">Quay lại</button>
       <button id="room-guide-next" class="primary-button" type="button">Tiếp theo</button>
     </div>
-  </dialog>
-  <dialog id="profile-help" aria-labelledby="profile-help-title">
-    <div class="dialog-heading"><h2 id="profile-help-title"></h2><form method="dialog"><button class="close-button" aria-label="Đóng">×</button></form></div>
-    <p id="profile-help-text"></p>
   </dialog>
   <dialog id="account-dialog" aria-labelledby="account-title">
     <div class="dialog-heading"><h2 id="account-title">Tài khoản</h2><button type="button" class="close-button" id="close-account" aria-label="Đóng">×</button></div>

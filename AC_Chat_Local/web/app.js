@@ -3,12 +3,17 @@ const $ = id => document.getElementById(id);
 const multi = 'smartir-multi-ac-chat-1';
 let token = '', current, busy = false, timer, profileRows = [], profileKey = '', loadedDevice = '', lastPanel = '';
 let remotePress = null;
+let captureRetry = null;
 let deleteTarget = null;
 let account = null;
 let setpointEdited = false, fanEdited = false;
 let catalogEntries = [], catalogLoaded = false, catalogFailed = false;
-const learningSteps = new Set(['on', 'temp_up_1', 'temp_up_2', 'temp_down_1', 'temp_down_2',
-  'fan_low', 'fan_medium', 'fan_high', 'fan_auto', 'off']);
+const learningSteps = ['on', 'temp_up_1', 'temp_up_2', 'temp_down_1', 'temp_down_2',
+  'fan_low', 'fan_medium', 'fan_high', 'fan_auto', 'off'];
+const temperatureBeforeOffsets = {temp_up_1: 0, temp_up_2: 1, temp_down_1: 2, temp_down_2: 1};
+const fanSteps = ['fan_low', 'fan_medium', 'fan_high', 'fan_auto'];
+const fanLevels = ['AUTO', 'THẤP', 'VỪA', 'CAO'];
+const staleSetupMessage = 'Bước thiết lập đã thay đổi. Đọc hướng dẫn mới rồi thử lại.';
 
 async function api(path, body) {
   const options = {cache: 'no-store'};
@@ -27,47 +32,20 @@ function previewText(text, data = current) {
 }
 
 const phaseButtons = {
-  remote_choice: [['remote_yes', 'Có'], ['remote_no', 'Không']],
-  prepare: [['learn_ready', 'Remote đã sẵn sàng']],
   fan_choice: [['learn_fans', 'Có, học thêm quạt'], ['learn_skip', 'Không, bỏ qua']],
-  learn_raw: [['learn_accept', 'Xác nhận mẫu RAW'], ['learn_reject', 'Thu lại']],
-  learn_retry: [['learn_retry', 'Tiếp tục học']],
-  learn_reposition: [['learn_retry', 'Bắt đầu thu lại']],
   learn_save: [['learn_save', 'Thử lưu hồ sơ lại']],
   discover_save: [['discover_save', 'Thử lưu hồ sơ lại']],
   discover_ready: [['discover_ready', 'Máy đang tắt']],
   discover_try: [['discover_try', 'Phát thử ON']],
   discover_feedback: [['discover_yes', 'Máy đã bật'], ['discover_no', 'Máy chưa bật'], ['discover_retry', 'Thử lại mẫu này']]
 };
-for (const phase of learningSteps) phaseButtons[phase] = [['check_press', 'Đã bấm nút']];
-
-function learningDisplayData(data) {
-  if (!remotePress) return data;
-  if (data.phase === remotePress.context.phase) return data;
-  if (data.phase === 'learn_retry' && data.event?.step === remotePress.context.phase) {
-    const remembered = remotePress.snapshot.guidance;
-    if (remembered?.temperature_step?.target != null && data.guidance?.temperature_step?.target == null) {
-      return {...data, guidance: {...data.guidance, temperature_step: remembered.temperature_step,
-        remote_setup: remembered.remote_setup}};
-    }
-    return data;
-  }
-  // Keep the instruction the user is answering, even after the ESP accepts its frame.
-  return {...data, configuring: true, phase: remotePress.context.phase,
-    event: remotePress.snapshot.event, guidance: remotePress.snapshot.guidance};
-}
 
 function setupInProgress(data) {
   return Boolean(data?.configuring || remotePress);
 }
 
 const prompts = {
-  remote_choice: 'Bạn còn remote đang điều khiển được máy này không? Chọn Có để học tín hiệu, hoặc Không để thử bộ mã có sẵn theo hãng.',
-  prepare: 'Đặt remote ở COOL, quạt AUTO, {start_temperature}°C rồi tắt máy bằng remote. Hướng remote vào đầu thu và bấm “Remote đã sẵn sàng”.',
   fan_choice: 'Đã thu chuỗi tăng và giảm nhiệt độ. Bạn có muốn học thêm các mức quạt?',
-  learn_raw: 'Kiểm tra thao tác vừa bấm trên remote rồi xác nhận mẫu RAW hoặc chọn thu lại.',
-  learn_retry: 'Đã hết thời gian chờ. Kiểm tra remote rồi tiếp tục học.',
-  learn_reposition: 'Đã tạm dừng thu. Đưa remote về mức trước khi bấm rồi chọn “Bắt đầu thu lại”.',
   discover_ready: 'Cấp điện, để điều hòa ở trạng thái tắt và hướng LED phát vào mắt nhận.',
   discover_feedback: 'Đã gửi lệnh ON. Quan sát điều hòa rồi chọn kết quả bên dưới.'
 };
@@ -80,100 +58,152 @@ function learningStartTemperature(data) {
 function guideText(data) {
   const event = data.event || {};
   if (data.guidance?.text) return previewText(data.guidance.text, data);
-  if (prompts[data.phase]) return prompts[data.phase].replaceAll('{start_temperature}', String(learningStartTemperature(data)));
+  if (prompts[data.phase]) return prompts[data.phase];
   if (data.phase === 'discover_try' && event.code === 'DISCOVERY_CANDIDATE') {
     return event.message.replace(/Gõ discover try.*$/, 'Bấm “Phát thử ON” khi sẵn sàng.');
   }
   return event.message || '';
 }
 
-const stepNames = {
-  remote_choice: 'Chọn cách thiết lập', prepare: 'Chuẩn bị remote', on: 'Học lệnh bật',
-  temp_up_1: 'Tăng nhiệt độ lần 1', temp_up_2: 'Tăng nhiệt độ lần 2',
-  temp_down_1: 'Giảm nhiệt độ lần 1', temp_down_2: 'Giảm nhiệt độ lần 2',
-  fan_choice: 'Học tốc độ quạt', fan_low: 'Quạt thấp', fan_medium: 'Quạt vừa',
-  fan_high: 'Quạt cao', fan_auto: 'Quạt tự động', off: 'Học lệnh tắt',
-  discover_ready: 'Chuẩn bị thử mã', discover_try: 'Thử bộ mã', discover_feedback: 'Máy có bật không?',
-  learn_raw: 'Xác nhận mẫu thu', learn_retry: 'Tiếp tục học', learn_reposition: 'Chuẩn bị thu lại',
-  learn_save: 'Lưu hồ sơ', discover_save: 'Lưu hồ sơ'
-};
-
-const configurationGuides = {
-  overview: {
-    title: 'Hướng dẫn cấu hình',
-    text: 'Chọn phần bạn cần hướng dẫn. Bạn có thể quay lại bước đang làm sau khi xem xong.'
-  },
-  wifi: {
-    title: 'Kết nối ESP32 với Smart Room',
-    text: '1. Cấp nguồn cho ESP32 đã nạp firmware SmartIR.\n2. Lấy địa chỉ IP của bo từ dòng [CHAT] hoặc danh sách thiết bị trên router.\n3. Mở Kết nối thiết bị, chọn ESP32-S3 thật, nhập địa chỉ có cổng :8080 và khóa API đã nạp.\n4. Bấm Kiểm tra và lưu kết nối.'
-  },
-  profile: {
-    title: 'Tạo và chọn hồ sơ',
-    text: '1. Khởi tạo vùng lưu nếu trang yêu cầu ở lần sử dụng đầu.\n2. Chọn ô Trống và hãng trên tem máy. Model là tùy chọn; chỉ tìm khi bạn biết mã.\n3. Đặt tên máy rồi bấm Bắt đầu thiết lập.\n4. Chọn Có nếu còn remote dùng được, hoặc Không nếu mất remote.\n5. Khi học hoặc thử xong, chọn hồ sơ để điều khiển.'
-  },
-  multi_brand: {
-    title: 'Học nhiều hãng / Sóng mang IR',
-    text: 'Cùng một quy trình học dùng cho nhiều hãng. Chọn hãng trên tem máy; nếu chưa biết, chọn Chưa biết hãng hoặc Hãng khác. Không cần đoán một model gần giống. Cần remote đang điều khiển được chính máy đó để làm nguồn học.\n\nChọn Có khi còn remote. Chuẩn bị COOL, quạt AUTO và mức bắt đầu {start_temperature}°C, rồi làm theo sáu mẫu chính: BẬT → tăng 1°C → tăng 1°C → giảm 1°C → giảm 1°C → TẮT. Có thể học thêm quạt khi web hỏi. Mỗi lần chỉ bấm đúng nút của bước hiện tại và chờ xác nhận mẫu.\n\nNếu giải mã được giao thức và trạng thái, đồng thời có bộ tạo lệnh phù hợp, hồ sơ dùng bộ mã của giao thức để tạo các lệnh hợp lệ. Tên hãng không bảo đảm mọi model dùng chung bộ mã. Nếu chưa giải mã được, chương trình yêu cầu đối chiếu trạng thái để xác nhận mẫu RAW. Khi chưa có bộ tạo lệnh phù hợp, RAW chỉ phát lại đúng tổ hợp nhiệt độ/quạt đã thu; không tự tạo đủ mọi nhiệt độ từ vài mẫu. Khung thiếu hoặc lỗi checksum cần thu lại.\n\nKY-022 thu chuỗi bao xung sau giải điều chế; nó không đo tần số sóng mang gốc. Với giao thức đã nhận dạng, sóng mang phát lấy theo cấu hình giao thức, không phải kết quả đo. Với RAW, giá trị Hz nhập là tham số để phát lại và cần được đối chiếu hoặc thử trên máy thật. Không ép mọi hãng dùng 38 kHz. Máy chỉ được xác nhận hoạt động khi bạn quan sát phản ứng thực tế.'
-  },
-  remote: {
-    title: 'Có remote · Chuẩn bị để học',
-    text: '1. Trên remote chọn COOL (bông tuyết), quạt AUTO và {start_temperature}°C.\n2. Bấm OFF riêng hoặc POWER để tắt, giữ các cài đặt vừa chọn.\n3. Trên web bấm Remote đã sẵn sàng.\n4. Chờ web hiện Học lệnh bật rồi bấm nút bật làm mát đúng một lần: COOL nếu có nút riêng, hoặc POWER/ON.\n5. Trên web chọn Đã bấm nút để kiểm tra. Sau đó làm theo chuỗi ON → tăng 1°C → tăng 1°C → giảm 1°C → giảm 1°C → quạt tùy chọn → OFF.\n\nDaikin ARC480A36 dùng COOL để bật và nút OFF riêng để tắt. ON/OFF nhỏ trong TIMER dùng hẹn giờ. Nút trên web là yêu cầu kiểm tra; khi hiện Tiếp tục học, bấm nút đó trên web trước khi thử remote lại.'
-  },
-  mispress: {
-    title: 'Nếu lỡ bấm hai lần hoặc bấm sai',
-    text: 'Bấm hai lần Đã bấm nút trên web chỉ là yêu cầu kiểm tra, không tạo thêm mẫu thu.\n\nRemote dùng chung POWER có thể bật rồi tắt nếu bấm hai lần; remote có nút OFF riêng dùng nút đó để tắt. Bạn dừng bấm, chọn Đã bấm nút để xem lần đầu đã thu được chưa. Nếu web đã chuyển bước thì làm theo bước mới.\n\nNếu vẫn ở Học lệnh bật: chuẩn bị lại COOL, quạt AUTO, {start_temperature}°C và trạng thái tắt; khi web chờ ON, bấm nút bật làm mát một lần. ARC480A36 dùng COOL để bật, không dùng ON trong TIMER.\n\nNếu đang ở bước nhiệt độ/quạt, đưa màn hình remote về đúng giá trị web yêu cầu. Khi hiện Tiếp tục học, bấm nút đó trên web trước khi thử remote lại. Các mẫu đã nhận vẫn được giữ.'
-  },
-  receiver: {
-    title: 'Đặt remote và kiểm tra đầu thu',
-    text: 'Hướng đầu phát của remote vào mắt thu KY-022, cách khoảng 0,5–1 m. Bấm ngắn từng lần, rồi chọn Đã bấm nút để kiểm tra kết quả. Chờ hướng dẫn tiếp theo trước khi bấm nút khác.\n\nVới mạch hiện tại, kiểm tra VCC KY-022 nối 3V3, OUT nối GPIO4 và GND nối chung. Nếu chưa nhận, thử thay góc hoặc khoảng cách rồi bấm lại đúng nút của bước đang chờ.'
-  },
-  discovery: {
-    title: 'Mất remote · Thử bộ mã',
-    text: '1. Chọn hãng trên tem máy. Không biết hoặc không thấy model thì giữ lựa chọn theo hãng.\n2. Cấp điện và để điều hòa đang tắt.\n3. Hướng LED phát vào mắt nhận rồi chọn Máy đang tắt.\n4. Bấm Phát thử ON một lần và quan sát máy.\n5. Chọn Máy đã bật để lưu, hoặc Máy chưa bật để xem ứng viên tiếp theo.\n6. Bấm Phát thử ON khi muốn thử ứng viên mới. Hết mẫu mà chưa được thì dừng và kiểm tra lại model hoặc bổ sung bộ mã.'
-  },
-  missing: {
-    title: 'Thiếu model hoặc mất remote',
-    text: 'Không biết model nhưng biết hãng: chọn hãng và bỏ qua model. Khi mất remote, mình thử lần lượt các bộ mã có sẵn của hãng; mỗi lần đều cần bạn quan sát máy và trả lời.\n\nKhông có hãng/model trong danh mục nhưng còn remote dùng được: chọn Hãng khác hoặc Chưa biết hãng rồi học trực tiếp. Nếu chưa giải mã được, mẫu RAW chỉ dùng lại các trạng thái đã thu.\n\nMất remote và chưa có bộ mã phù hợp: mình chưa thể tạo mã điều khiển mới chỉ từ tên máy. Bạn xem tem dàn lạnh để tìm đúng dòng, hoặc dùng remote mượn/thay thế đã điều khiển được máy để học. Remote thay thế chỉ được dùng làm nguồn học sau khi thử hoạt động trên máy.'
-  },
-  transmitter: {
-    title: 'Hướng LED phát vào điều hòa',
-    text: 'Đặt LED TSAL6200 hướng vào mắt nhận ở mặt trước dàn lạnh, thử gần khoảng 0,5–1 m và giữ đường truyền thoáng. Kiểm tra mạch transistor phát dùng GPIO5 và GND chung theo mạch đã lắp.\n\nChỉ chọn Máy đã bật sau khi quan sát máy thực sự bật, mở cánh gió hoặc chạy quạt.'
-  },
-  raw: {
-    title: 'Xác nhận mẫu RAW',
-    text: 'Mẫu này chưa giải mã được thành trạng thái. Đối chiếu màn hình remote với thao tác web đang yêu cầu. Chọn Xác nhận mẫu RAW khi đúng, hoặc Thu lại để bỏ mẫu này.\n\nHồ sơ RAW phát lại những tổ hợp đã thu. Nếu hồ sơ yêu cầu cấu hình sóng mang, điền giá trị phát trước khi thử.'
-  }
-};
-
-function showConfigurationGuide(topic) {
-  const displayed = learningDisplayData(current || {});
-  const guidance = displayed.guidance;
-  const content = configurationGuides[topic] || {
-    title: stepNames[displayed.phase] || 'Thu lại tín hiệu',
-    text: (topic === 'retry_power' ? guidance?.power_step?.retry : guidance?.temperature_step?.retry) || guideText(displayed)
-  };
-  $('profile-help-title').textContent = content.title;
-  $('profile-help-text').textContent = content.text.replaceAll('{start_temperature}', String(learningStartTemperature(displayed)));
-  $('profile-help').showModal();
+function captureStep(data) {
+  return ['learn_raw', 'learn_retry', 'learn_reposition'].includes(data.phase) ? data.event?.step : data.phase;
 }
 
-function addStepRecovery(container, displayed) {
-  const guidance = displayed.guidance || {};
-  const power = guidance.power_step;
-  const topic = guidance.temperature_step ? 'retry_step' : power ? 'retry_power' : null;
-  if (!topic) return;
-  const canPause = topic === 'retry_step' && displayed.learning_reposition_supported === true;
-  if (canPause && (displayed.phase !== current.phase || displayed.phase === 'learn_reposition')) return;
-  const button = document.createElement('button');
-  button.type = 'button';
-  button.className = 'secondary-button';
-  button.dataset.stepRecovery = topic;
-  button.textContent = canPause ? 'Chuẩn bị thu lại' : topic === 'retry_step' ? 'Remote đã ở mức cần thu?' :
-    power.target === 'off' ? 'Remote đã tắt nhưng chưa thu?' : 'Remote đã bật nhưng chưa thu?';
-  button.onclick = canPause ? () => {
-    if (current.phase === displayed.phase) setup('learn_reposition');
-  } : () => showConfigurationGuide(topic);
-  container.append(button);
+function captureInstruction(data, step) {
+  if (data.virtual_remote) return ['Thử học remote', 'Chọn “Mô phỏng bấm nút remote” để tạo mẫu.'];
+  if (step === 'on') return ['Thu lệnh BẬT', 'Hướng remote vào mắt thu, bấm COOL hoặc ON/POWER một lần.'];
+  if (step === 'off') return ['Thu lệnh TẮT', 'Hướng remote vào mắt thu, bấm OFF hoặc POWER một lần.'];
+  const start = data.learning_start_temperature ?? 25;
+  if (Object.hasOwn(temperatureBeforeOffsets, step)) {
+    const before = data.guidance?.temperature_step?.before ?? start + temperatureBeforeOffsets[step];
+    const up = step.startsWith('temp_up');
+    const target = before + (up ? 1 : -1);
+    return ['Thu mẫu nhiệt độ', `Từ ${before}°C, bấm ${up ? 'tăng một lần lên' : 'giảm một lần xuống'} ${target}°C. Giữ COOL và mức quạt ban đầu.`];
+  }
+  const fan = fanLevels[(fanSteps.indexOf(step) + 1) % fanLevels.length];
+  return ['Thu mẫu quạt', `Bấm FAN đến mức ${fan}. Giữ COOL và ${start}°C.`];
+}
+
+function learningView(data) {
+  const step = captureStep(data);
+  const result = remotePress?.result;
+  const matchesStep = step === remotePress?.context.phase;
+  const timedOut = data.phase === 'learn_retry' && (!remotePress || matchesStep);
+  if (result === 'received') {
+    return {kind: 'received', title: 'Đã thu đúng mẫu', actions: [
+      ['next_capture', data.phase === 'idle' ? 'Hoàn tất' : 'Sang bước tiếp theo']]};
+  }
+  if (captureRetry || data.phase === 'learn_reposition') {
+    return {kind: 'reposition', title: 'Chuẩn bị remote để thu lại', text: retryPreparationText(data, step),
+      actions: [['resume_capture_retry', 'Bắt đầu thu lại']]};
+  }
+  if (matchesStep && result === 'raw_pending' && data.phase === 'learn_raw') {
+    const power = step === 'off' ? 'TẮT' : 'BẬT';
+    const temp = data.event?.expected_temperature ?? data.learning_start_temperature ?? 25;
+    const fan = fanLevels[data.learning_expected_fan];
+    const settings = [power, 'COOL', `${temp}°C`, fan && `quạt ${fan}`].filter(Boolean).join(', ');
+    return {kind: 'raw', title: 'Đã thu mẫu RAW', text: `Chỉ xác nhận nếu remote đang ở đúng trạng thái ${settings}.`,
+      actions: [['learn_accept', 'Xác nhận mẫu RAW'], ['prepare_capture_retry', 'Thu lại']]};
+  }
+  if (matchesStep && ['waiting', 'rejected', 'timed_out'].includes(result)) {
+    return {kind: 'failed', title: 'Cần thu lại', text: timedOut ? 'Đã hết thời gian chờ thu.' : 'Mẫu thu chưa đủ.',
+      actions: [['prepare_capture_retry', 'Thu lại']]};
+  }
+  if (remotePress) {
+    const [title, instruction] = captureInstruction(remotePress.snapshot, remotePress.context.phase);
+    const actions = [['check_press', 'Đã bấm nút']];
+    if (timedOut) actions.push(['resume_capture_retry', 'Tiếp tục chờ']);
+    return {kind: 'waiting', title, text: timedOut ? 'Lượt chờ đã hết. Chọn “Tiếp tục chờ” nếu chưa bấm remote.' : instruction, actions};
+  }
+  if (data.phase === 'prepare') {
+    const start = data.guidance?.remote_setup?.temperature ?? learningStartTemperature(data);
+    return {kind: 'prepare', title: 'Chuẩn bị remote',
+      text: `Chọn COOL, ${start}°C và quạt AUTO nếu có. Sau đó tắt remote bằng OFF/POWER.`,
+      actions: [['learn_ready', 'Remote đã sẵn sàng']]};
+  }
+  if (timedOut) {
+    return {kind: 'paused', title: 'Đã hết thời gian chờ thu', text: 'Mở lượt chờ mới trước khi bấm remote.',
+      actions: [['resume_capture_retry', 'Tiếp tục chờ']]};
+  }
+  return null;
+}
+
+function retryPreparationText(data, step) {
+  const paused = ['learn_retry', 'learn_reposition'].includes(data.phase);
+  const start = data.learning_start_temperature ?? 25;
+  let restore;
+  if (Object.hasOwn(temperatureBeforeOffsets, step)) {
+    const before = data.guidance?.temperature_step?.before ?? captureRetry?.before ?? start + temperatureBeforeOffsets[step];
+    restore = `Đưa remote về ${before}°C, giữ COOL và mức quạt ban đầu.`;
+  } else if (step === 'on') {
+    restore = `Đặt remote ở COOL và ${start}°C, rồi tắt bằng OFF/POWER nếu remote đang bật.`;
+  } else if (step === 'off') {
+    restore = 'Nếu remote đang tắt, bật lại làm mát bằng COOL hoặc ON/POWER.';
+  } else {
+    const fanIndex = fanSteps.indexOf(step);
+    const previous = fanIndex === 0 ? fanLevels[data.learning_fan] : fanLevels[fanIndex];
+    const target = fanLevels[(fanIndex + 1) % fanLevels.length];
+    const fan = previous && previous !== target ? `quạt về mức ${previous}` : 'quạt sang một mức khác';
+    restore = `Chỉnh ${fan}, giữ COOL và nhiệt độ hiện tại.`;
+  }
+  const shield = paused ? '' : 'Che đầu phát hoặc hướng remote ra khỏi mắt thu. ';
+  const retry = captureRetry?.resumeUnavailable ? ' ESP32 chưa mở lượt thu. Chọn lại “Bắt đầu thu lại”.' : '';
+  return `${shield}${restore}${retry}`;
+}
+
+function captureRetryCommand(data, step, preparing) {
+  const paused = ['learn_retry', 'learn_reposition'].includes(data.phase);
+  if (preparing) {
+    const canPause = data.learning_reposition_all_steps === true ||
+      (data.learning_reposition_supported === true && Object.hasOwn(temperatureBeforeOffsets, step));
+    if (!paused && canPause) {
+      return 'learn_reposition';
+    }
+  } else {
+    if (paused) return 'learn_retry';
+    if (data.phase === 'learn_raw') return 'learn_reject';
+  }
+  return null;
+}
+
+async function updateCaptureRetry(step, preparing) {
+  if (!current?.online || captureStep(current) !== step || !learningSteps.includes(step)) return;
+  let updated = false;
+  await perform(async () => {
+    const original = current;
+    const device = deviceIdentity(original);
+    const wasPreparing = Boolean(captureRetry) || original.phase === 'learn_reposition';
+    const query = remotePress ? '?' + new URLSearchParams(remotePress.context) : '';
+    const sameStep = status => status.online && status.configuring && deviceIdentity(status) === device &&
+      captureStep(status) === step && status.event?.slot === original.event?.slot &&
+      status.learning_start_temperature === original.learning_start_temperature;
+    let status = await api('/api/status' + query);
+    for (let attempt = 0; attempt < 2 && sameStep(status); attempt += 1) {
+      const action = captureRetryCommand(status, step, preparing);
+      if (!action) break;
+      try {
+        const result = await api('/api/setup', {action, boot_id: status.boot_id, sequence: status.event.sequence});
+        status = result.status;
+        break;
+      } catch (error) {
+        // This firmware response rejects the command before changing the learning step.
+        if (error.message !== staleSetupMessage) throw error;
+        status = await api('/api/status' + query);
+      }
+    }
+
+    const resumeUnavailable = !preparing && wasPreparing && status.phase !== step;
+    captureRetry = null;
+    if (sameStep(status) && (preparing || resumeUnavailable)) {
+      const before = original.guidance?.temperature_step?.before ?? remotePress?.snapshot.guidance?.temperature_step?.before;
+      captureRetry = {device, step, resumeUnavailable, before};
+    }
+    if (deviceIdentity(status) === device) applyCaptureResult(status, status.press_feedback);
+    if (remotePress?.result !== 'received') remotePress = null;
+    render(status);
+    updated = true;
+  });
+  if (updated) $('profile-actions').querySelector('button')?.focus({preventScroll: true});
 }
 
 function fillProfileSlots(target) {
@@ -378,28 +408,6 @@ function controlCapabilityText(data) {
     ' Remote này cần biết trạng thái bật/tắt trước đó; hãy xác nhận theo máy thực tế khi được hỏi.' : '');
 }
 
-function renderRemoteSetup(card, displayed) {
-  const panel = card.querySelector('.remote-setup');
-  const setup = displayed.guidance?.remote_setup;
-  panel.hidden = !setup;
-  if (!setup) return;
-  const title = document.createElement('strong');
-  title.textContent = setup.title || (setup.before_temperature == null ? 'Trạng thái cần chuẩn bị trên remote' : `Mẫu cần thu: ${setup.temperature}°C`);
-  const settings = document.createElement('div');
-  settings.className = 'remote-settings';
-  const temperatures = !Number.isFinite(setup.temperature) ? null : setup.before_temperature == null ? `${setup.temperature}°C` :
-    `${setup.before_temperature}°C → ${setup.temperature}°C`;
-  for (const value of [setup.mode, setup.fan ? `Quạt ${setup.fan}` : null, temperatures, setup.power].filter(Boolean)) {
-    const chip = document.createElement('span');
-    chip.textContent = value;
-    settings.append(chip);
-  }
-  const path = document.createElement('p');
-  path.className = 'remote-learning-path';
-  path.textContent = 'Chu trình học: ' + setup.path;
-  panel.replaceChildren(title, settings, ...(setup.path ? [path] : []));
-}
-
 function option(value, label) {
   return new Option(label, value);
 }
@@ -425,30 +433,32 @@ function supportsProfiles(data) {
 function render(data) {
   const previous = current;
   const changedDevice = current && data.online && current.online && deviceIdentity(current) !== deviceIdentity(data);
+  const step = captureStep(data);
+  if (captureRetry && data.online && (captureRetry.device !== deviceIdentity(data) || captureRetry.step !== step)) {
+    captureRetry = null;
+  }
   if (previous?.phase === 'discover_feedback' && (data.phase !== 'discover_feedback' || changedDevice)) {
     $('climate-notifications').querySelectorAll('.climate-toast a[href="#profile-actions"]')
       .forEach(link => link.closest('.climate-toast').remove());
   }
-  if (remotePress && (!supportsProfiles(data) || data.config.device_url !== remotePress.deviceUrl ||
-      (data.online && data.boot_id !== remotePress.context.boot_id))) {
+  if (remotePress && (data.config.device_url !== remotePress.deviceUrl ||
+      (data.online && (!supportsProfiles(data) || data.boot_id !== remotePress.context.boot_id)))) {
     remotePress = null;
   }
-  if (changedDevice || data.phase === 'learn_reposition') remotePress = null;
-  if (remotePress?.feedback && data.event?.sequence !== remotePress.feedbackSequence) remotePress.feedback = '';
-  if (!remotePress && data.online && supportsProfiles(data) && learningSteps.has(data.phase)) {
-    remotePress = {context: {boot_id: data.boot_id, phase: data.phase, sequence: data.event?.sequence,
-      capture_sequence: Number.isInteger(data.capture?.sequence) ? data.capture.sequence : 0},
-      deviceUrl: data.config.device_url, snapshot: data, feedback: ''};
-  }
-  if (remotePress && data.press_feedback &&
-      JSON.stringify(data.press_feedback_context) === JSON.stringify(remotePress.context)) remotePress.live = data.press_feedback;
-  current = data;
-  const displayed = learningDisplayData(data);
   const simulated = data.config.mode === 'simulation';
   const demo = data.config.demo === true;
   const state = data.state || {};
   const online = data.online;
   const smart = online && supportsProfiles(data);
+  const phase = data.phase || 'idle';
+  if (!remotePress && !captureRetry && smart && (learningSteps.includes(phase) || phase === 'learn_raw') && learningSteps.includes(step)) {
+    remotePress = {context: {boot_id: data.boot_id, phase: step, sequence: data.event?.sequence,
+      capture_sequence: Number.isInteger(data.capture?.sequence) ? data.capture.sequence : 0},
+      deviceUrl: data.config.device_url, snapshot: data, result: null};
+  }
+  current = data;
+  const view = smart ? learningView(data) : null;
+  const choosingRemote = smart && data.storage_ready && data.configuring && phase === 'remote_choice';
   const badge = simulated ? 'Mô phỏng' : online ? 'Đã kết nối' : 'Mất kết nối';
   const banner = $('mode-banner');
   $('open-settings').hidden = demo;
@@ -493,37 +503,51 @@ function render(data) {
   $('last-update').textContent = `Cập nhật ${new Date().toLocaleTimeString('vi-VN')}`;
   const profilesReady = loadedDevice === deviceIdentity(data);
   const canChooseProfile = smart && data.storage_ready && profilesReady;
-  $('profile-picker').hidden = !smart || !data.storage_ready || displayed.configuring || !profilesReady;
-  if (displayed.configuring) profileFormOpen = false;
-  const creating = canChooseProfile && !setupInProgress(data) && profileFormOpen;
+  const configuring = setupInProgress(data);
+  $('profile-picker').hidden = !smart || !data.storage_ready || configuring || !profilesReady;
+  if (configuring) profileFormOpen = false;
+  const creating = canChooseProfile && !configuring && profileFormOpen;
   $('profile-form').hidden = !creating;
-  $('create-profile').hidden = !canChooseProfile && !setupInProgress(data);
-  $('create-profile').textContent = setupInProgress(data) ? 'Tiếp tục học remote' :
-    creating ? 'Đóng biểu mẫu' : 'Tạo hồ sơ';
+  $('profile-tab-label').textContent = configuring ? 'Tiếp tục thiết lập' : 'Tạo hồ sơ';
+  $('create-profile').hidden = !canChooseProfile || configuring;
+  $('create-profile').textContent = creating ? 'Đóng biểu mẫu' : 'Tạo hồ sơ';
   $('create-profile').setAttribute('aria-expanded', String(creating));
-  const showRawCarrier = smart && !displayed.configuring && state.raw_needs_carrier;
+  const showRawCarrier = smart && !configuring && state.raw_needs_carrier;
   if (showRawCarrier && $('raw-form').hidden) $('learn-panel').open = true;
   $('raw-form').hidden = !showRawCarrier;
   if (smart && document.activeElement !== $('profile-select')) {
     $('profile-select').value = profileRows.some(row => row.slot === state.slot) ? String(state.slot) : '';
   }
-  const phase = displayed.phase || 'idle';
-  const panel = JSON.stringify([smart, data.storage_ready, phase, displayed.event, state.slot, profilesReady,
-    data.configuring, data.capabilities, data.phase, data.learning_reposition_supported]);
+  const profileActions = $('profile-actions');
+  const focusedLabel = profileActions.contains(document.activeElement) ? document.activeElement.textContent : '';
+  const virtualPress = data.virtual_remote && view?.kind === 'waiting' && phase === remotePress?.context.phase;
+  const panel = JSON.stringify([smart, data.storage_ready, view || [phase, data.event], state.slot,
+    !configuring && profilesReady, data.configuring, data.capabilities, virtualPress]);
   if (panel !== lastPanel) {
     lastPanel = panel;
     const event = data.event || {};
+    profileActions.parentElement.classList.toggle('choosing-remote', choosingRemote);
+    $('profile-heading').textContent = view?.title || (choosingRemote ? 'Chọn cách thiết lập' : 'Quản lý hồ sơ');
+    $('profile-heading').parentElement.dataset.captureResult = view?.kind || '';
     let actions = [];
     let instruction = 'Kết nối ESP32 chạy SmartIR Multi-AC để thiết lập hồ sơ.';
     if (smart && !data.storage_ready) {
       instruction = 'Khởi tạo vùng lưu hồ sơ trên ESP32 trước khi thêm máy.';
       actions = [['init', 'Chuẩn bị vùng lưu hồ sơ']];
-    } else if (smart && displayed.configuring) {
-      instruction = guideText(displayed) || 'Làm theo bước hiện tại.';
-      const stepActions = phaseButtons[phase] || [];
-      actions = phase === 'learn_raw' && displayed.learning_reposition_supported === true && displayed.guidance?.temperature_step
-        ? stepActions.filter(([action]) => action !== 'learn_reject') : [...stepActions];
-      if (data.configuring) actions.push(['cancel_setup', 'Dừng thiết lập']);
+    } else if (smart && configuring) {
+      if (choosingRemote) {
+        const noCodes = event.code === 'NO_CATALOG_CANDIDATE';
+        instruction = noCodes ? 'Chưa có mã để dò cho hãng hoặc model này.' : '';
+        actions = [['remote_yes', 'Học từ remote', 'Có remote điều khiển được máy']];
+        if (!noCodes) actions.push(['remote_no', 'Dò mã điều hòa', 'Không có remote dùng được']);
+      } else if (view) {
+        instruction = view.text || '';
+        actions = [...view.actions];
+      } else {
+        instruction = guideText(data) || 'Làm theo bước hiện tại.';
+        actions = [...(phaseButtons[phase] || [])];
+      }
+      if (data.configuring && view?.kind !== 'received') actions.push(['cancel_setup', 'Dừng thiết lập']);
     } else if (smart && !profilesReady) {
       instruction = 'Đang đọc danh sách hồ sơ.';
     } else if (smart) {
@@ -534,36 +558,52 @@ function render(data) {
     }
     $('profile-instruction').textContent = instruction;
     $('profile-instruction').hidden = !instruction;
-    $('profile-actions').replaceChildren(...actions.map(([action, label]) => {
+    profileActions.replaceChildren(...actions.map(([action, label, description]) => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = phase === 'learn_reposition' && action === 'learn_retry' ? 'room-button' : 'secondary-button';
-      button.textContent = label;
+      if (description) {
+        button.className = 'secondary-button profile-method';
+        const title = document.createElement('strong');
+        title.id = `profile-method-${action}`;
+        title.textContent = label;
+        const detail = document.createElement('span');
+        detail.id = `${title.id}-description`;
+        detail.textContent = description;
+        button.setAttribute('aria-labelledby', title.id);
+        button.setAttribute('aria-describedby', detail.id);
+        button.append(title, detail);
+      } else {
+        button.className = choosingRemote ? 'text-button' :
+          view?.actions[0][0] === action ? 'room-button' : 'secondary-button';
+        button.textContent = label;
+      }
       button.onclick = event => {
-        if (action === 'check_press') { if (event.detail > 1) return; return checkPress(); }
+        if (action === 'check_press' || action === 'next_capture') {
+          if (event.detail > 1) return;
+          return action === 'check_press' ? checkPress() : nextCapture();
+        }
+        if (action === 'prepare_capture_retry') return updateCaptureRetry(step, true);
+        if (action === 'resume_capture_retry') return updateCaptureRetry(step, false);
         if (action === 'init' && !confirm('Khởi tạo có thể xóa dữ liệu trong phân vùng FFat. Tiếp tục?')) return;
         setup(action);
       };
       return button;
     }));
-    if (smart && !data.virtual_remote && displayed.configuring) addStepRecovery($('profile-actions'), displayed);
-    if (data.virtual_remote && remotePress) {
+    if (virtualPress) {
       const virtual = document.createElement('button');
       virtual.type = 'button';
       virtual.className = 'secondary-button';
       virtual.dataset.virtualPress = '';
       virtual.textContent = 'Mô phỏng bấm nút remote';
       virtual.onclick = pressVirtualRemote;
-      $('profile-actions').append(virtual);
+      profileActions.append(virtual);
     }
-    renderRemoteSetup($('learn-panel'), displayed);
   }
-  const feedback = remotePress?.feedback || data.press_feedback?.message || '';
-  $('profile-feedback').textContent = previewText(feedback, data);
-  $('profile-feedback').hidden = !feedback;
-  const virtual = $('profile-actions').querySelector('[data-virtual-press]');
-  if (virtual) virtual.hidden = Boolean(remotePress?.live?.received);
   updateBusy();
+  if (focusedLabel && !profileActions.contains(document.activeElement)) {
+    const buttons = [...profileActions.querySelectorAll('button:not(:disabled):not([hidden])')];
+    (buttons.find(button => button.textContent === focusedLabel) || buttons[0])?.focus({preventScroll: true});
+  }
   window.dispatchEvent(new CustomEvent('room-ac-status', {detail: data}));
 }
 
@@ -608,15 +648,12 @@ async function loadProfiles() {
 async function refresh() {
   if (busy) return schedule();
   const prior = current;
+  const press = remotePress;
   try {
-    const pressContext = remotePress ? {...remotePress.context} : null;
-    const query = pressContext ? '?' + new URLSearchParams(pressContext) : '';
+    const query = press ? '?' + new URLSearchParams(press.context) : '';
     const data = await api('/api/status' + query);
     if (busy || current !== prior) return;
-    if (pressContext && JSON.stringify(pressContext) === JSON.stringify(remotePress?.context)) {
-      data.press_feedback_context = pressContext;
-      remotePress.live = data.press_feedback;
-    } else delete data.press_feedback;
+    if (press && press === remotePress) applyCaptureResult(data, data.press_feedback);
     if (!remotePress && prior?.configuring && data.online && !data.configuring && data.event?.code === 'PROFILE_LEARNED_SAVED') {
       showNotice('Đã lưu hồ sơ', data.state?.profile || 'Hồ sơ điều hòa', false, '#learn-panel');
     }
@@ -649,12 +686,10 @@ async function perform(task) {
 }
 
 function pressVirtualRemote() {
-  if (!current?.virtual_remote || !remotePress || remotePress.live?.received) return;
+  if (!current?.virtual_remote || !remotePress || remotePress.result === 'received') return;
   perform(async () => {
-    const context = {...remotePress.context};
-    const data = await api('/api/preview/press', context);
-    data.press_feedback_context = context;
-    remotePress.live = data.press_feedback;
+    const data = await api('/api/preview/press', remotePress.context);
+    applyCaptureResult(data, data.press_feedback);
     render(data);
   });
 }
@@ -705,28 +740,72 @@ function control(action, value) {
   });
 }
 
-function checkPress() {
-  if (!remotePress) return;
-  perform(async () => {
-    const {status, result} = await api('/api/setup/check-press', remotePress.context);
-    if (result.continue_ui) remotePress = null;
-    else {
-      remotePress.feedback = result.message;
-      remotePress.feedbackSequence = status.event?.sequence;
+function applyCaptureResult(status, result, checked = false) {
+  if (!remotePress || !result || remotePress.result === 'received') return;
+  const context = remotePress.context;
+  const next = context.phase === 'temp_down_2' ? 'fan_choice' : learningSteps[learningSteps.indexOf(context.phase) + 1];
+  const sequenceAdvance = (status.event?.sequence - context.sequence) >>> 0;
+  // The next step can already have a pending RAW sample when the browser reads the ESP32.
+  const nextStepPending = result.outcome === 'step_changed' && ['learn_raw', 'learn_reposition'].includes(status.phase) &&
+    next && status.event?.step === next && sequenceAdvance > 0 && sequenceAdvance < 0x80000000;
+  if (result.received || nextStepPending) {
+    remotePress.result = 'received';
+  } else if (['session_changed', 'step_changed', 'reposition'].includes(result.outcome)) {
+    remotePress = null;
+  } else if (checked) {
+    remotePress.result = result.outcome;
+  }
+}
+
+async function checkPress() {
+  if (!remotePress || remotePress.result === 'received') return;
+  let checked = false;
+  await perform(async () => {
+    const context = remotePress.context;
+    let {status, result} = await api('/api/setup/check-press', context);
+    if (!status.virtual_remote && ['waiting', 'rejected'].includes(result.outcome)) {
+      // Let an IR frame still arriving at the receiver finish before reporting a failed attempt.
+      await new Promise(resolve => setTimeout(resolve, 250));
+      ({status, result} = await api('/api/setup/check-press', context));
+    }
+    applyCaptureResult(status, result, !status.virtual_remote || result.outcome !== 'waiting');
+    render(status);
+    checked = true;
+  });
+  if (checked) $('profile-actions').querySelector('button')?.focus({preventScroll: true});
+}
+
+async function nextCapture() {
+  if (remotePress?.result !== 'received') return;
+  let advanced = false;
+  await perform(async () => {
+    const status = await api('/api/status');
+    if (status.online) {
+      remotePress = null;
+      advanced = true;
     }
     render(status);
-    if (result.continue_ui) {
-      $('profile-feedback').textContent = previewText(result.message, status);
-      $('profile-feedback').hidden = false;
-      if (!status.configuring) await loadProfiles();
-    }
+    if (status.online && !status.configuring) await loadProfiles();
   });
+  if (advanced) ($('profile-actions').querySelector('button') || $('profiles-heading')).focus({preventScroll: true});
 }
 
 async function setup(action, fields = {}) {
   let focusActions = false;
   await perform(async () => {
-    const data = await api('/api/setup', {action, boot_id: current.boot_id, sequence: current.event.sequence, ...fields});
+    const {boot_id, event} = current;
+    let data;
+    try {
+      data = await api('/api/setup', {action, boot_id, sequence: event.sequence, ...fields});
+    } catch (error) {
+      if (action !== 'remote_no') throw error;
+      const status = await api('/api/status').catch(() => null);
+      if (status?.boot_id !== boot_id || status.phase !== 'remote_choice' || status.event?.code !== 'NO_CATALOG_CANDIDATE') throw error;
+      render(status);
+      focusActions = true;
+      return;
+    }
+    captureRetry = null;
     remotePress = null;
     render(data.status);
     if (action === 'discover_try' && data.result.ir_sent === true) {
@@ -738,7 +817,7 @@ async function setup(action, fields = {}) {
       showNotice('Đã lưu mã điều hòa', data.status.state?.profile || 'Đã lưu mẫu bạn vừa xác nhận.', false, '#learn-panel');
     }
     if (['select', 'import_funiki', 'discover_yes', 'discover_save', 'learn_save', 'init', 'delete'].includes(action)) await loadProfiles();
-    focusActions = ['setup_start', 'learn_reposition', 'learn_retry'].includes(action);
+    focusActions = ['setup_start', 'remote_yes', 'remote_no', 'learn_ready', 'learn_accept', 'learn_fans', 'learn_skip'].includes(action);
   });
   if (focusActions) $('profile-actions').querySelector('button')?.focus({preventScroll: true});
 }
@@ -775,10 +854,10 @@ $('profile-tab').onclick = event => {
   panel.open = true;
   panel.scrollIntoView({block: 'start'});
   const create = $('create-profile');
-  if (create.hidden || create.disabled) {
-    $('profiles-heading').focus({preventScroll: true});
-  } else if (setupInProgress(current)) {
+  if (setupInProgress(current)) {
     ($('profile-actions').querySelector('button') || $('profiles-heading')).focus({preventScroll: true});
+  } else if (create.hidden || create.disabled) {
+    $('profiles-heading').focus({preventScroll: true});
   } else {
     showProfileForm(true);
   }

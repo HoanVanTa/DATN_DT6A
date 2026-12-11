@@ -341,11 +341,6 @@ dialog p { color: #75866a; font-size: 13px; }dialog label { display: block; font
   .model-selection-label { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 6px; }
 }
 
-.remote-setup { border: 1px solid #c5d8cc; border-radius: 9px; padding: 12px; margin: 12px 0; background: #eaf2ec; }
-.remote-setup > strong { font-size: 12px; }
-.remote-settings { display: flex; flex-wrap: wrap; gap: 7px; margin: 9px 0; }
-.remote-settings > span { padding: 5px 9px; background: #fff; border-radius: 6px; font-size: 12px; font-weight: 600; color: #285b46; }
-.remote-setup .remote-learning-path { margin: 8px 0 0; font-size: 12px; color: #4d6b5a; }
 
 .step-feedback.capture-received { color: #205c42; font-weight: 600; }
 .transmission-notice { display: block; margin-bottom: 4px; color: #205c42; }
@@ -1288,7 +1283,6 @@ footer { border-color: var(--line); }
 dialog :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 .room-guide-actions { display: grid; grid-template-columns: minmax(100px, 1fr) minmax(120px, 2fr); }
 .room-guide-actions button { min-height: 44px; }
-#profile-help-text { white-space: pre-line; color: var(--muted); }
 #learn-panel { container-type: inline-size; margin-bottom: 16px; box-shadow: 0 3px 12px #17223b08; }
 #learn-panel > summary { min-height: 74px; gap: 13px; padding: 12px 18px; font-size: 16px; }
 #learn-panel > summary:hover { background: var(--surface-muted); }
@@ -1301,9 +1295,21 @@ dialog :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 .learning-content { display: grid; gap: 16px; padding: 19px; }
 .profile-current { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-muted); }
 .profile-current h3, .profile-form-intro h3 { font-size: 18px; line-height: 1.3; }
+.profile-current[data-capture-result="received"] { background: var(--good-surface); color: var(--good-ink); }
+.profile-current[data-capture-result="failed"] { background: var(--warning-surface); color: var(--warning-ink); }
+.profile-current[data-capture-result]:not([data-capture-result=""]) .profile-manager { display: none; }
 #profile-instruction { margin: 5px 0 0; color: var(--muted); overflow-wrap: anywhere; }
-.learning-content > :is(.remote-setup, .profile-actions, #profile-feedback, #raw-form) { grid-column: 1 / -1; margin: 0; }
+.learning-content > :is(.profile-actions, #raw-form) { grid-column: 1 / -1; margin: 0; }
 .learning-content .profile-actions:empty { display: none; }
+.learning-content .profile-actions .room-button { min-height: 44px; }
+.learning-content.choosing-remote { gap: 12px; }
+.choosing-remote .profile-current { padding: 0; border: 0; background: none; }
+.choosing-remote .profile-manager { display: none; }
+.choosing-remote .profile-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-inline-size: 560px; }
+.profile-actions .profile-method { display: grid; gap: 4px; padding: 12px 14px; min-height: 64px; text-align: start; }
+.profile-method strong { font-size: 14px; }
+.profile-method span { color: var(--muted); font-size: 12px; font-weight: 400; line-height: 1.4; }
+.choosing-remote .profile-actions .text-button { grid-column: 1 / -1; justify-self: start; min-height: 44px; }
 .profile-manager { display: grid; gap: 10px; align-items: start; margin-top: 14px; }
 .profile-manager #create-profile { width: auto; justify-self: start; min-height: 44px; }
 .profile-manager #create-profile[aria-expanded="true"] { background: var(--control); border-color: var(--control-border); color: var(--ink); }
@@ -1330,9 +1336,6 @@ dialog :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
 #learn-panel .model-result[aria-pressed="true"] .model-selection-label { color: var(--teal); }
 #learn-panel .profile-form-error { color: var(--warning-ink); margin: 0; }
 #learn-panel #profile-start-note { margin-top: 10px; }
-#learn-panel .remote-setup { background: var(--surface-muted); border-color: var(--line); }
-#learn-panel .remote-settings > span { background: var(--control); color: var(--ink); }
-#learn-panel .remote-learning-path { color: var(--muted); }
 .profile-form-footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .profile-form-footer .primary-button { width: auto; }
 #ab-threshold-setting .secondary-button { min-height: 44px; }
@@ -1342,6 +1345,7 @@ dialog :focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
   .learning-content:not(:has(#profile-form:not([hidden]))) .profile-manager:has(#profile-picker:not([hidden])) #create-profile { margin-top: 25px; }
 }
 @container (max-width: 495px) {
+  .choosing-remote .profile-actions { grid-template-columns: minmax(0, 1fr); }
   .profile-fields { grid-template-columns: minmax(0, 1fr); }
   .profile-form-footer .primary-button { width: 100%; }
   .dashboard-people .tof-workspace { grid-template-columns: minmax(0, 1fr); }
